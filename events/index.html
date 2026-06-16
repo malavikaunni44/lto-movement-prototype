@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Lead Time Optimization — Events View — Movement by project44</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+<style>
+/* ══════════════════════════════════════════════════════════════
+   MOVEMENT PLATFORM — DESIGN TOKENS (synced with lto-split-v2)
+══════════════════════════════════════════════════════════════ */
+:root{
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --color-primary-main:   #4f4cf3;
+  --color-primary-hover:  #3836d4;
+  --color-primary-active: #16147f;
+  --color-bg-default:     #ffffff;
+  --color-bg-secondary:   #f3f4f6;
+  --color-bg-tertiary:    #e5e7eb;
+  --color-bg-subtle:      #f9fafb;
+  --color-bg-danger:      #fef2f2;
+  --color-bg-success:     #ecfdf5;
+  --color-bg-info:        #e8ebff;
+  --color-bg-warning:     #fef3c7;
+  --color-border:         #e5e7eb;
+  --color-text-primary:   #030712;
+  --color-text-secondary: #374151;
+  --color-text-tertiary:  #6b7280;
+  --color-text-danger:    #b91c1c;
+  --color-text-success:   #047857;
+  --color-text-warning:   #ba7500;
+  --color-text-disabled:  #9ca3af;
+  --color-text-info:      #5f5cff;
+  --shadow-small:  0px 4px 16px -8px rgba(56,54,212,.16),0px 0px 1px 0px rgba(56,54,212,.50);
+  --shadow-medium: 0px 12px 16px -8px rgba(56,54,212,.08),0px 2px 2px 0px rgba(56,54,212,.07);
+
+  --nav:           #16147f;
+  --primary:       var(--color-primary-main);
+  --primary-hover: var(--color-primary-hover);
+  --text:          var(--color-text-primary);
+  --text-2:        var(--color-text-secondary);
+  --text-3:        var(--color-text-tertiary);
+  --text-dis:      var(--color-text-disabled);
+  --bg:            var(--color-bg-subtle);
+  --surface:       var(--color-bg-default);
+  --bd:            var(--color-border);
+  --bd-strong:     #d1d5db;
+  --danger-t:      var(--color-text-danger);
+  --danger-bg:     var(--color-bg-danger);
+  --danger-bd:     #fca5a5;
+  --success-t:     var(--color-text-success);
+  --success-bg:    var(--color-bg-success);
+  --success-bd:    #6ee7b7;
+  --warn-t:        var(--color-text-warning);
+  --warn-bg:       var(--color-bg-warning);
+  --warn-bd:       #fde68a;
+  --route-t:       var(--color-text-info);
+  --route-bg:      var(--color-bg-info);
+  --card-shadow:   var(--shadow-small);
+  --card-shadow-hover: 0px 6px 20px -8px rgba(56,54,212,.24),0px 0px 2px 0px rgba(56,54,212,.60);
+  --radius:        12px;
+  --radius-sm:     8px;
+  --radius-full:   9999px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:14px;-webkit-font-smoothing:antialiased}
+
+/* ── Nav ── */
+.nav{background:var(--nav);height:52px;display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;z-index:100}
+.nav-logo{color:#fff;font-size:15px;font-weight:700;letter-spacing:-.01em;opacity:.95}
+.nav-divider{width:1px;height:18px;background:rgba(255,255,255,.2)}
+.nav-product{color:rgba(255,255,255,.7);font-size:13px;font-weight:500}
+.nav-spacer{flex:1}
+.nav-user{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8);font-size:11px;font-weight:600}
+
+/* ── Toolbar ── */
+.toolbar{background:var(--surface);border-bottom:1px solid var(--bd);height:52px;display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.toolbar-title{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.toolbar-spacer{flex:1}
+
+/* ── View toggle ── */
+.view-toggle{display:flex;align-items:center;background:var(--color-bg-secondary);border-radius:20px;padding:3px;gap:2px}
+.vt-btn{padding:5px 14px;border-radius:16px;font-size:13px;font-weight:500;color:var(--text-2);cursor:pointer;border:none;background:transparent;font-family:var(--font);white-space:nowrap;transition:all .12s;display:flex;align-items:center;gap:5px;line-height:20px;text-decoration:none}
+.vt-btn:hover{color:var(--text)}
+.vt-btn.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
+
+/* ── Main layout ── */
+.main{flex:1;display:flex;overflow:hidden}
+.left-panel{width:380px;flex-shrink:0;border-right:1px solid var(--bd);display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
+.right-panel{flex:1;overflow-y:auto;background:var(--bg);padding:20px 24px 40px}
+
+/* ── Left panel header ── */
+.lp-header{padding:16px 16px 12px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.lp-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.lp-count{font-size:11px;font-weight:500;color:var(--text-3)}
+
+/* ── Filter chips ── */
+.filter-row{display:flex;gap:5px;flex-wrap:wrap}
+.fc{padding:4px 10px;border-radius:var(--radius-full);font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid var(--bd);background:var(--surface);color:var(--text-2);transition:all .1s;white-space:nowrap;font-family:var(--font)}
+.fc:hover{border-color:var(--bd-strong);color:var(--text)}
+.fc.active{background:var(--color-bg-info);border-color:rgba(79,76,243,.3);color:var(--primary);font-weight:600}
+
+/* ── Event list ── */
+.event-list{flex:1;overflow-y:auto;padding:8px}
+.event-card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius-sm);padding:13px 14px;margin-bottom:7px;cursor:pointer;transition:all .15s;position:relative}
+.event-card:hover{border-color:var(--bd-strong);box-shadow:var(--card-shadow)}
+.event-card.selected{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,76,243,.12),var(--card-shadow)}
+.ec-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px}
+.ec-left{display:flex;align-items:flex-start;gap:9px;min-width:0;flex:1}
+.ec-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ec-icon.cong{background:var(--danger-bg);color:var(--danger-t)}
+.ec-icon.cong-yellow{background:var(--warn-bg);color:var(--warn-t)}
+.ec-icon.routing{background:var(--color-bg-info);color:var(--primary)}
+.ec-icon.routing.announced{background:rgba(79,76,243,.08);color:var(--primary);opacity:.85}
+.ec-name-block{min-width:0;flex:1}
+.ec-name{font-size:13.5px;font-weight:600;color:var(--text);line-height:18px;letter-spacing:-.005em}
+.ec-type{font-size:11px;color:var(--text-3);margin-top:2px;line-height:1.3}
+.ec-badge{flex-shrink:0;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:var(--radius-full);letter-spacing:.04em;white-space:nowrap}
+.ec-badge.RED{background:var(--danger-bg);color:var(--danger-t)}
+.ec-badge.YELLOW{background:var(--warn-bg);color:var(--warn-t)}
+.ec-badge.GREEN{background:var(--success-bg);color:var(--success-t)}
+.ec-badge.ACTIVE{background:var(--color-bg-info);color:var(--primary)}
+.ec-badge.ANNOUNCED{background:rgba(79,76,243,.08);color:var(--primary)}
+.ec-sentence{font-size:12px;color:var(--text-2);line-height:17px;margin-top:6px;padding-left:33px}
+.ec-sentence strong{font-weight:600;color:var(--text)}
+.ec-sentence .red{color:var(--danger-t);font-weight:600}
+.ec-sentence .warn{color:var(--warn-t);font-weight:600}
+.ec-sentence .ind{color:var(--primary);font-weight:600}
+.ec-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-3);margin-top:7px;padding-left:33px;flex-wrap:wrap}
+.ec-meta-divider{width:3px;height:3px;border-radius:50%;background:var(--text-dis);opacity:.6}
+.ec-meta-lanes{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--text-2)}
+.ec-meta-lanes-dot{width:5px;height:5px;border-radius:50%;background:var(--primary)}
+
+/* ════════════════════════════════════════════════════════════════
+   DETAIL PANEL — uses lane view's design language
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Detail header (event-level info) ── */
+.dh-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:20px 24px;margin-bottom:12px}
+.dh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:5px}
+.dh-title-block{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.dh-title{font-size:20px;font-weight:700;letter-spacing:-.018em;color:var(--text);line-height:1.25}
+.dh-unlocode{font-size:13px;font-weight:600;color:var(--text-3);letter-spacing:.02em;text-transform:uppercase}
+.dh-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--color-bg-secondary);color:var(--text-2);letter-spacing:-.005em}
+.dh-tag.indigo{background:var(--color-bg-info);color:var(--primary)}
+.dh-status-badge{flex-shrink:0;font-size:11px;font-weight:700;padding:5px 12px;border-radius:var(--radius-full);letter-spacing:.04em}
+.dh-status-badge.RED{background:var(--danger-bg);color:var(--danger-t)}
+.dh-status-badge.YELLOW{background:var(--warn-bg);color:var(--warn-t)}
+.dh-status-badge.ACTIVE{background:var(--color-bg-info);color:var(--primary)}
+.dh-status-badge.ANNOUNCED{background:rgba(79,76,243,.08);color:var(--primary)}
+.dh-meta{font-size:12.5px;color:var(--text-3);line-height:18px;margin-top:4px}
+.dh-meta strong{color:var(--text-2);font-weight:600}
+
+/* ── Section card (used for all detail subsections) ── */
+.sec-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:18px 22px;margin-bottom:12px}
+.sec-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:14px;letter-spacing:-.005em}
+.sec-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:14px}
+.sec-title-aux{font-size:11px;color:var(--text-3);font-weight:500}
+
+/* ── Carrier dwell rows (port congestion event) ── */
+.carrier-row{display:grid;grid-template-columns:90px minmax(0,1fr) 60px 60px 64px;gap:14px;align-items:center;padding:9px 0}
+.carrier-row + .carrier-row{border-top:1px solid var(--bd)}
+.carrier-name{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.carrier-sev-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.carrier-sev-dot.RED{background:#ef4444}
+.carrier-sev-dot.YELLOW{background:#f59e0b}
+.carrier-sev-dot.GREEN{background:#10b981}
+.carrier-multiplier{font-size:12px;font-weight:600;letter-spacing:-.005em}
+.carrier-multiplier.RED{color:var(--danger-t)}
+.carrier-multiplier.YELLOW{color:var(--warn-t)}
+.carrier-multiplier.GREEN{color:var(--success-t)}
+.carrier-spk{display:flex;justify-content:flex-end;align-items:center}
+.carrier-p80{font-size:13px;font-weight:700;color:var(--text);text-align:right;white-space:nowrap}
+.carrier-delta-wrap{display:flex;justify-content:flex-end}
+.carrier-delta{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;white-space:nowrap}
+.carrier-delta.RED{background:var(--danger-bg);color:var(--danger-t)}
+.carrier-delta.YELLOW{background:var(--warn-bg);color:var(--warn-t)}
+.carrier-delta.GREEN{background:var(--success-bg);color:var(--success-t)}
+
+/* ── Header combined sentence (subtext + card content merged) ── */
+.dh-combined{font-size:16px;line-height:1.55;color:var(--text-2);margin-top:10px;letter-spacing:-.005em;font-weight:400}
+.dh-combined strong{color:var(--text);font-weight:600}
+.dh-combined .impact-num{font-weight:700}
+.dh-combined .impact-num.faster{color:var(--warn-t)}
+.dh-combined .impact-num.slower{color:var(--danger-t)}
+.dh-combined .dh-conf{color:var(--text-3);font-weight:500}
+.dh-combined .sep{margin:0 6px;color:var(--text-3);opacity:.55}
+
+/* ── Combined forecast sentence (same pattern as lane view) ── */
+.fc-stmt{font-size:18px;font-weight:500;color:var(--text);line-height:1.5;letter-spacing:-.012em;margin-bottom:14px}
+.fc-stmt .traj{font-weight:700}
+.fc-stmt .traj.worsening{color:var(--danger-t)}
+.fc-stmt .traj.improving{color:var(--success-t)}
+.fc-stmt .traj.holding{color:var(--warn-t)}
+.fc-stmt .traj.active{color:var(--primary)}
+.fc-stmt .num{color:var(--text);font-weight:700}
+.fc-pills{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fc-pill{display:inline-flex;align-items:center;padding:5px 11px;border-radius:var(--radius-full);font-size:12px;font-weight:600;background:var(--color-bg-info);color:var(--primary)}
+.fc-pill.danger{background:var(--danger-bg);color:var(--danger-t)}
+.fc-pill.warn{background:var(--warn-bg);color:var(--warn-t)}
+.fc-pill.meta{background:var(--color-bg-secondary);color:var(--text-3);font-weight:500}
+.fc-history{margin-left:auto;background:transparent;border:none;color:var(--primary);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:4px}
+.fc-history:hover{color:var(--primary-hover);text-decoration:underline}
+
+/* ── Route diff (routing event) ── */
+.route-diff{display:flex;flex-direction:column;gap:10px}
+.route-row{display:flex;align-items:flex-start;gap:12px}
+.route-label{font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em;width:90px;padding-top:4px;flex-shrink:0}
+.route-label.curr{color:var(--text-3)}
+.route-label.new{color:var(--primary)}
+.route-ports{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1}
+.route-port{font-size:13px;color:var(--text-2);background:var(--color-bg-secondary);padding:4px 9px;border-radius:6px;font-weight:500;line-height:1}
+.route-port.removed{background:var(--danger-bg);color:var(--danger-t);text-decoration:line-through}
+.route-port.added{background:var(--success-bg);color:var(--success-t)}
+.route-arr{color:var(--text-dis);font-size:12px}
+.route-impact-line{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2)}
+.route-impact-line strong{color:var(--text);font-weight:700}
+.route-impact-line .faster{color:var(--warn-t);font-weight:700}
+.route-impact-line .slower{color:var(--danger-t);font-weight:700}
+
+/* ══ AFFECTED LANES — HERO list (event view's primary content) ══ */
+.al-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--card-shadow);margin-bottom:12px;overflow:hidden}
+.al-header{padding:18px 22px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.al-header-title{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.al-header-count{font-size:13px;font-weight:700;color:var(--primary);background:var(--color-bg-info);padding:3px 10px;border-radius:var(--radius-full)}
+.al-header-summary{font-size:12px;color:var(--text-3);margin-top:4px;font-weight:500}
+.al-header-summary strong{color:var(--text-2);font-weight:700}
+.al-meta-line{padding:0 22px 14px;display:flex;align-items:center;gap:14px;font-size:12px;color:var(--text-3);border-bottom:1px solid var(--bd)}
+.al-meta-line strong{color:var(--text);font-weight:700}
+.al-meta-stat{display:flex;align-items:baseline;gap:5px}
+.al-meta-divider{width:1px;height:14px;background:var(--bd-strong)}
+.al-list{display:flex;flex-direction:column}
+.al-row{display:grid;grid-template-columns:6px minmax(0,2.4fr) minmax(0,1.6fr) 90px 90px 80px;gap:14px;align-items:center;padding:14px 22px;cursor:pointer;transition:background .12s;position:relative}
+.al-row + .al-row{border-top:1px solid var(--bd)}
+.al-row:hover{background:var(--color-bg-subtle)}
+.al-row-bar{width:3px;height:100%;border-radius:0;position:absolute;left:0;top:0;bottom:0}
+.al-row-bar.action{background:#ef4444}
+.al-row-bar.watch{background:#f59e0b}
+.al-row-bar.ok{background:#10b981}
+.al-row-spacer{width:6px}
+.al-row-lane{display:flex;flex-direction:column;gap:2px;min-width:0}
+.al-row-name{font-size:13.5px;font-weight:600;color:var(--text);letter-spacing:-.005em;line-height:18px}
+.al-row-market{font-size:11.5px;color:var(--text-3);line-height:1.3}
+.al-row-impact{display:flex;flex-direction:column;gap:2px;min-width:0}
+.al-row-impact-line{font-size:12.5px;color:var(--text-2);line-height:17px}
+.al-row-impact-line strong{color:var(--text);font-weight:600}
+.al-row-impact-sub{font-size:11px;color:var(--text-3);line-height:1.3}
+.al-row-gap{text-align:right;font-size:14px;font-weight:700;letter-spacing:-.01em}
+.al-row-gap.late{color:var(--danger-t)}
+.al-row-gap.early{color:var(--warn-t)}
+.al-row-gap.ok{color:var(--success-t)}
+.al-row-gap-sub{font-size:10.5px;font-weight:500;color:var(--text-3);margin-top:1px}
+.al-row-teu{text-align:right;font-size:13px;font-weight:600;color:var(--text);letter-spacing:-.005em}
+.al-row-teu-sub{font-size:10.5px;font-weight:500;color:var(--text-3);margin-top:1px}
+.al-row-status{display:flex;justify-content:flex-end}
+.al-row-tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:var(--radius-full);font-size:10.5px;font-weight:700;white-space:nowrap;letter-spacing:.02em}
+.al-row-tag.action{background:var(--danger-bg);color:var(--danger-t)}
+.al-row-tag.watch{background:var(--warn-bg);color:var(--warn-t)}
+.al-row-tag.ok{background:var(--success-bg);color:var(--success-t)}
+
+/* Compact "why this is happening" evidence at the bottom */
+.evidence-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:16px 22px;margin-bottom:12px}
+.evidence-title{font-size:12px;font-weight:600;color:var(--text-3);letter-spacing:.01em;margin-bottom:12px;display:flex;align-items:baseline;gap:8px}
+.evidence-title-aux{font-size:11px;color:var(--text-3);font-weight:400}
+
+/* ── Recommended action — HERO card ── */
+.rec-card{position:relative;background:linear-gradient(135deg,rgba(244,114,182,0.06) 0%,rgba(192,132,252,0.06) 50%,rgba(79,76,243,0.06) 100%);border-radius:var(--radius);margin-bottom:12px;box-shadow:0 2px 10px -2px rgba(192,132,252,0.18);padding:22px 24px 20px;overflow:hidden}
+.rec-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:8px}
+.rec-eyebrow{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;background:linear-gradient(90deg,#F472B6 0%,#C084FC 50%,#4F4CF3 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;width:fit-content}
+.rec-savings{flex-shrink:0;background:var(--success-bg);color:var(--success-t);font-size:12px;font-weight:700;padding:5px 11px;border-radius:6px;border:1px solid var(--success-bd);white-space:nowrap}
+.rec-title{font-size:17px;font-weight:700;color:var(--text);line-height:1.35;letter-spacing:-.015em;margin-bottom:10px}
+.rec-desc{font-size:13px;color:var(--text-2);line-height:20px;margin-bottom:16px}
+.rec-cta-row{display:flex;justify-content:flex-end}
+.rec-cta{background:var(--primary);color:#fff;font-size:13px;font-weight:600;border:none;border-radius:8px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-family:var(--font);letter-spacing:-.005em;transition:background .12s}
+.rec-cta:hover{background:var(--primary-hover)}
+.rec-cta-arrow{font-size:14px;line-height:1}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd-strong);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-dis)}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <span class="nav-logo">movement</span>
+  <span class="nav-divider"></span>
+  <span class="nav-product">Lead Time Optimization</span>
+  <span class="nav-spacer"></span>
+  <div class="nav-user">MU</div>
+</nav>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <span class="toolbar-title">Analyze</span>
+  <span class="toolbar-spacer"></span>
+  <div class="view-toggle">
+    <a class="vt-btn" href="/split-v2">⇄&nbsp;&nbsp;Lanes</a>
+    <button class="vt-btn active">⚡&nbsp;&nbsp;Events</button>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- LEFT: Event list -->
+  <div class="left-panel">
+    <div class="lp-header">
+      <div class="lp-title">
+        Active disruptions
+        <span class="lp-count">5 events · Updated Apr 28</span>
+      </div>
+      <div class="filter-row">
+        <button class="fc active">All</button>
+        <button class="fc">Port congestion</button>
+        <button class="fc">Routing change</button>
+        <button class="fc">Active</button>
+        <button class="fc">Announced</button>
+      </div>
+    </div>
+    <div class="event-list" id="event-list"></div>
+  </div>
+
+  <!-- RIGHT: Detail panel -->
+  <div class="right-panel" id="detail"></div>
+
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   EVENT DATA — derived from same source as lane data
+═══════════════════════════════════════════════════════════════ */
+const EVENTS = {
+
+  /* ─────── Port congestion: Le Havre (FRLEH) ─────── */
+  frleh:{
+    type:'congestion',
+    unlocode:'FRLEH',
+    portName:'Le Havre',
+    region:'North Europe',
+    status:'RED',
+    trajectory:'Worsening',
+    activeSince:'2026-04-02',
+    weekEnding:'2026-04-28',
+    currentDwell:12.0,
+    baselineDwell:7.0,
+    xBaseline:1.7,
+    forecast4w:14.0,
+    forecast4wStatus:'RED',
+    xForecast:2.0,
+    confidence:60,
+    queueCurrent:24,
+    queueTypical:18,
+    leadingIndicators:{timeToBerth:'HIGH', portCallInflux:'ELEVATED', outboundWait:'HIGH'},
+    carriers:[
+      {abbr:'MSC', terminal:'Terminal de France', p80:12.0, baseline:7.0, delta:5.0, severity:'RED',
+       history:[7.1,7.8,8.3,9.2,10.1,11.4,11.8,12.0]},
+      {abbr:'Maersk', terminal:'Port 2000', p80:5.8, baseline:5.5, delta:0.3, severity:'GREEN',
+       history:[5.4,5.5,5.3,5.6,5.5,5.7,5.6,5.8]}
+    ],
+    affectedLanes:[
+      {slug:'kh_gb',     name:'Cambodia → United Kingdom',   market:'Asia → Europe',
+       carrierAffected:'MSC',     carrierAlloc:55, status:'action', gap:6.0, teuExposure:133},
+      {slug:'vn_gb',     name:'Vietnam → United Kingdom',     market:'Asia → Europe',
+       carrierAffected:'MSC',     carrierAlloc:48, status:'action', gap:5.4, teuExposure:204},
+      {slug:'sg_gb',     name:'Singapore → United Kingdom',   market:'Asia → Europe',
+       carrierAffected:'MSC',     carrierAlloc:62, status:'action', gap:5.1, teuExposure:178},
+      {slug:'cn_gb',     name:'China → United Kingdom',       market:'Asia → Europe',
+       carrierAffected:'MSC',     carrierAlloc:35, status:'watch',  gap:3.2, teuExposure:412},
+      {slug:'in_gb',     name:'India → United Kingdom',       market:'South Asia → Europe',
+       carrierAffected:'MSC',     carrierAlloc:42, status:'watch',  gap:2.8, teuExposure:156},
+      {slug:'bd_gb',     name:'Bangladesh → United Kingdom',  market:'South Asia → Europe',
+       carrierAffected:'MSC',     carrierAlloc:51, status:'watch',  gap:2.4, teuExposure:89}
+    ],
+    totalExposure:1172,
+    rec:{
+      title:'Shift MSC volume to alternate carriers on UK-bound lanes',
+      desc:'Le Havre dwell at 12d (+5d above baseline) and worsening — MSC’s Terminal de France is directly hit, while Maersk’s Port 2000 remains clear at 5.8d. Across 6 affected lanes, shifting MSC allocation down (and lifting Maersk where it serves the lane) protects 1,172 May–Jun TEU from SLA breach. Prioritize Cambodia → UK, Vietnam → UK, and Singapore → UK first — they’re the deepest into At Risk.',
+      savings:182,
+      ctaLabel:'Open Cambodia → UK lane'
+    }
+  },
+
+  /* ─────── Routing change (active): Evergreen FDR Suez return ─────── */
+  evergreen_fdr:{
+    type:'routing',
+    carrier:'Evergreen',
+    scac:'EGLV',
+    service:'FDR/CEM',
+    fromRoute:'Cape of Good Hope',
+    toRoute:'Suez',
+    status:'ACTIVE',
+    effectiveDate:'2026-04-01',
+    effectiveLabel:'Effective Apr 1',
+    weekEnding:'2026-04-28',
+    impactDays:-16,
+    confidence:75,
+    portsRemoved:['Durban','Tanger Med'],
+    portsAdded:['Jeddah','Port Said'],
+    routePrev:['Sihanoukville','Singapore','Colombo','Durban','Tanger Med','Rotterdam'],
+    routeNew:['Sihanoukville','Singapore','Colombo','Jeddah','Port Said','Rotterdam'],
+    affectedLanes:[
+      {slug:'kh_de',     name:'Cambodia → Germany',           market:'Asia → Europe',
+       carrierAffected:'Evergreen', carrierAlloc:10, status:'action', gap:-7.6, teuExposure:69},
+      {slug:'vn_de',     name:'Vietnam → Germany',            market:'Asia → Europe',
+       carrierAffected:'Evergreen', carrierAlloc:18, status:'action', gap:-9.2, teuExposure:124},
+      {slug:'th_de',     name:'Thailand → Germany',           market:'Asia → Europe',
+       carrierAffected:'Evergreen', carrierAlloc:22, status:'watch',  gap:-4.8, teuExposure:198},
+      {slug:'my_de',     name:'Malaysia → Germany',           market:'Asia → Europe',
+       carrierAffected:'Evergreen', carrierAlloc:15, status:'watch',  gap:-3.5, teuExposure:87}
+    ],
+    totalExposure:478,
+    rec:{
+      title:'Reduce Evergreen allocation across affected lanes',
+      desc:'Evergreen’s Suez return cut its P80 from 44d to 28d. Across 4 affected lanes, ~478 TEU are at risk of arriving 16d early. Shifting 15–20% from Evergreen to MSC (Cape) pulls blended lead time back toward target and cuts early-arrival D&D exposure. Cambodia → Germany and Vietnam → Germany are the deepest into At Risk.',
+      savings:286,
+      ctaLabel:'Open Cambodia → Germany lane'
+    }
+  },
+
+  /* ─────── Routing change (announced): MSC LION Suez return ─────── */
+  msc_lion:{
+    type:'routing',
+    carrier:'MSC',
+    scac:'MSCU',
+    service:'LION',
+    fromRoute:'Cape of Good Hope',
+    toRoute:'Suez',
+    status:'ANNOUNCED',
+    effectiveDate:'2026-06-01',
+    effectiveLabel:'Announced for Jun 2026',
+    weekEnding:'2026-04-28',
+    impactDays:-8,
+    confidence:50,
+    portsRemoved:['Durban','Tanger Med'],
+    portsAdded:['Jeddah','Port Said'],
+    routePrev:['Origin','Singapore','Colombo','Durban','Tanger Med','Hamburg'],
+    routeNew:['Origin','Singapore','Colombo','Jeddah','Port Said','Hamburg'],
+    affectedLanes:[
+      {slug:'kh_de',          name:'Cambodia → Germany',         market:'Asia → Europe',
+       carrierAffected:'MSC', carrierAlloc:14, status:'action', gap:-7.6, teuExposure:105},
+      {slug:'ho_chi_minh_de', name:'Ho Chi Minh Region → Germany', market:'Asia → Europe',
+       carrierAffected:'MSC', carrierAlloc:15, status:'watch',  gap:-3.3, teuExposure:410},
+      {slug:'jakarta_de',     name:'Jakarta Region → Germany',     market:'Asia → Europe',
+       carrierAffected:'MSC', carrierAlloc:14, status:'watch',  gap:-1.1, teuExposure:141},
+      {slug:'cn_de',          name:'China → Germany',              market:'Asia → Europe',
+       carrierAffected:'MSC', carrierAlloc:22, status:'watch',  gap:-2.4, teuExposure:684},
+      {slug:'th_de_msc',      name:'Thailand → Germany',           market:'Asia → Europe',
+       carrierAffected:'MSC', carrierAlloc:18, status:'ok',     gap:-1.8, teuExposure:215}
+    ],
+    totalExposure:1555,
+    rec:{
+      title:'Prepare contingency allocation before Jun activation',
+      desc:'MSC LION Suez return announced for Jun 2026 — if confirmed, P80 drops ~8d across three lanes (Cambodia → DE, Ho Chi Minh → DE, Jakarta → DE), creating early-arrival D&D exposure on 656 TEU. No immediate action, but pre-stage allocation reductions before the May booking cycle.',
+      savings:null,
+      ctaLabel:'View affected lanes'
+    }
+  },
+
+  /* ─────── Port congestion: Salalah (OMSLL) ─────── */
+  omsll:{
+    type:'congestion',
+    unlocode:'OMSLL',
+    portName:'Salalah',
+    region:'Middle East',
+    status:'YELLOW',
+    trajectory:'Worsening',
+    activeSince:'2026-04-10',
+    weekEnding:'2026-04-28',
+    currentDwell:9.0,
+    baselineDwell:6.5,
+    xBaseline:1.4,
+    forecast4w:10.5,
+    forecast4wStatus:'YELLOW',
+    xForecast:1.6,
+    confidence:55,
+    queueCurrent:14,
+    queueTypical:10,
+    leadingIndicators:{timeToBerth:'ELEVATED', portCallInflux:'ELEVATED', outboundWait:'NORMAL'},
+    carriers:[
+      {abbr:'Hapag Lloyd', terminal:'APM Salalah', p80:9.0, baseline:6.5, delta:2.5, severity:'YELLOW',
+       history:[6.4,6.8,7.2,8.1,7.5,8.3,8.6,9.0]},
+      {abbr:'MSC', terminal:'OICT', p80:6.9, baseline:6.5, delta:0.4, severity:'GREEN',
+       history:[6.3,6.5,6.4,6.7,6.5,6.8,6.7,6.9]}
+    ],
+    affectedLanes:[
+      {slug:'pak_it',    name:'Pakistan → Italy',       market:'South Asia → Europe',
+       carrierAffected:'Hapag Lloyd', carrierAlloc:58, status:'watch', gap:1.5, teuExposure:97},
+      {slug:'pak_de',    name:'Pakistan → Germany',     market:'South Asia → Europe',
+       carrierAffected:'Hapag Lloyd', carrierAlloc:42, status:'watch', gap:1.8, teuExposure:142},
+      {slug:'in_it',     name:'India → Italy',          market:'South Asia → Europe',
+       carrierAffected:'Hapag Lloyd', carrierAlloc:38, status:'watch', gap:1.2, teuExposure:208},
+      {slug:'bd_it',     name:'Bangladesh → Italy',     market:'South Asia → Europe',
+       carrierAffected:'Hapag Lloyd', carrierAlloc:45, status:'ok',    gap:0.4, teuExposure:64}
+    ],
+    totalExposure:511,
+    rec:{
+      title:'Prepare shift trigger on Pakistan → Italy',
+      desc:'Salalah trending toward RED — Hapag Lloyd dwell at 9d (+2.5d above baseline). Shift trigger is 10d dwell threshold. If dwell crosses 10d, shift Hapag Lloyd volume to Kuehne Nagel on Pakistan → Italy.',
+      savings:null,
+      ctaLabel:'View affected lane'
+    }
+  },
+
+  /* ─────── Routing change (announced): CMA CGM FAL2 ─────── */
+  cma_fal2:{
+    type:'routing',
+    carrier:'CMA CGM',
+    scac:'CMDU',
+    service:'FAL2',
+    fromRoute:'Cape of Good Hope',
+    toRoute:'Suez',
+    status:'ANNOUNCED',
+    effectiveDate:'2026-06-01',
+    effectiveLabel:'Announced for Jun 2026',
+    weekEnding:'2026-04-28',
+    impactDays:-6,
+    confidence:40,
+    portsRemoved:['Durban','Tanger Med'],
+    portsAdded:['Jeddah','Port Said'],
+    routePrev:['Origin','Singapore','Colombo','Durban','Tanger Med','Hamburg'],
+    routeNew:['Origin','Singapore','Colombo','Jeddah','Port Said','Hamburg'],
+    affectedLanes:[
+      {slug:'ho_chi_minh_de', name:'Ho Chi Minh Region → Germany', market:'Asia → Europe',
+       carrierAffected:'CMA CGM', carrierAlloc:14, status:'watch', gap:-3.3, teuExposure:410},
+      {slug:'vn_de',          name:'Vietnam → Germany',             market:'Asia → Europe',
+       carrierAffected:'CMA CGM', carrierAlloc:11, status:'watch', gap:-2.4, teuExposure:178},
+      {slug:'sg_de',          name:'Singapore → Germany',           market:'Asia → Europe',
+       carrierAffected:'CMA CGM', carrierAlloc:18, status:'ok',    gap:-1.6, teuExposure:96}
+    ],
+    totalExposure:684,
+    rec:{
+      title:'Monitor — no action this cycle',
+      desc:'CMA CGM FAL2 Suez return announced for Jun 2026 — would compress Ho Chi Minh → Germany lead time by ~6d if confirmed. Gap currently within tolerance (-3.3d). Re-evaluate before May booking cycle if announcement confirms.',
+      savings:null,
+      ctaLabel:'View affected lane'
+    }
+  }
+};
+
+const EVENT_ORDER = ['frleh','evergreen_fdr','msc_lion','omsll','cma_fal2'];
+
+/* ════════════════════════════════════════════════════════════════
+   RENDERING
+═══════════════════════════════════════════════════════════════ */
+
+let selectedSlug = 'frleh';
+
+/* ── Helpers ── */
+function fmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return iso;
+  return d.toLocaleDateString('en-US',{month:'short', day:'numeric'});
+}
+function fmtFullDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return iso;
+  return d.toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'});
+}
+function sevColor(sev){ return sev==='RED'?'#ef4444':sev==='YELLOW'?'#f59e0b':sev==='GREEN'?'#10b981':'#9ca3af'; }
+function statusTagClass(s){ return s==='action'?'action':s==='watch'?'watch':'ok'; }
+function statusTagLabel(s){ return s==='action'?'At risk':s==='watch'?'Watch':'On track'; }
+function gapClass(g){ return g>0?'late':g<0?'early':'ok'; }
+function fmtGap(g){
+  if(Math.abs(g) < 0.05) return 'On plan';
+  return `${g>0?'+':'−'}${Math.abs(g).toFixed(1)}d`;
+}
+
+/* ── Tiny sparkline (carrier dwell) ── */
+function sparkline(history, color, W=52, H=20){
+  if(!history || history.length===0) return '';
+  const min = Math.min(...history), max = Math.max(...history);
+  const range = max - min || 1;
+  const pts = history.map((v,i)=>{
+    const x = (i/(history.length-1)) * (W-4) + 2;
+    const y = H - 2 - ((v-min)/range) * (H-6);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const last = history[history.length-1];
+  const lastX = W - 2;
+  const lastY = H - 2 - ((last-min)/range) * (H-6);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="2.5" fill="${color}"/>
+  </svg>`;
+}
+
+/* ── Event card (left panel) ── */
+function renderEventCard(slug){
+  const e = EVENTS[slug];
+  const isSelected = slug === selectedSlug;
+  let icon, iconCls, badge, sentence, lanesCount;
+
+  if(e.type === 'congestion'){
+    icon = '⚓';
+    iconCls = e.status==='YELLOW' ? 'cong-yellow' : 'cong';
+    badge = e.status;
+    const sevCls = e.status==='RED' ? 'red' : 'warn';
+    sentence = `<span class="${sevCls}">+${(e.currentDwell-e.baselineDwell).toFixed(1)}d above baseline</span> · ${e.trajectory}`;
+    lanesCount = e.affectedLanes.length;
+  } else {
+    icon = '⇄';
+    iconCls = e.status==='ANNOUNCED' ? 'routing announced' : 'routing';
+    badge = e.status;
+    const dir = e.impactDays<0?'faster':'slower';
+    sentence = `<span class="ind">${e.impactDays<0?'↓':'↑'} ${Math.abs(e.impactDays)}d transit</span> ${dir} via ${e.toRoute}`;
+    lanesCount = e.affectedLanes.length;
+  }
+
+  return `
+    <div class="event-card ${isSelected?'selected':''}" onclick="selectEvent('${slug}')">
+      <div class="ec-top">
+        <div class="ec-left">
+          <div class="ec-icon ${iconCls}">${icon}</div>
+          <div class="ec-name-block">
+            <div class="ec-name">${e.type==='congestion' ? e.portName : `${e.carrier} ${e.service}`}</div>
+            <div class="ec-type">${e.type==='congestion'
+              ? `Port congestion · ${e.unlocode}`
+              : `${e.status==='ACTIVE'?'Routing change':'Routing change announced'} · ${e.scac}`}</div>
+          </div>
+        </div>
+        <span class="ec-badge ${badge}">${badge}</span>
+      </div>
+      <div class="ec-sentence">${sentence}</div>
+      <div class="ec-meta">
+        <span class="ec-meta-lanes"><span class="ec-meta-lanes-dot"></span>${lanesCount} lane${lanesCount>1?'s':''} affected</span>
+        <span class="ec-meta-divider"></span>
+        <span>${e.totalExposure} TEU</span>
+        <span class="ec-meta-divider"></span>
+        <span>${e.type==='congestion' ? `Updated ${fmtDate(e.weekEnding)}` : e.effectiveLabel}</span>
+      </div>
+    </div>
+  `;
+}
+
+/* ── Detail: header card (event identity + forecast sentence in one block) ── */
+function renderHeader(e){
+  // Build the combined forecast sentence
+  let forecastStmt;
+  if(e.type === 'congestion'){
+    const todayDelta = +(e.currentDwell - e.baselineDwell).toFixed(1);
+    const fcstDelta  = +(e.forecast4w - e.baselineDwell).toFixed(1);
+    const trajCls    = e.trajectory.toLowerCase();
+    const verb       = trajCls==='worsening' ? 'likely to worsen'
+                     : trajCls==='improving' ? 'likely to clear'
+                     : 'likely to hold';
+    forecastStmt = `<span class="num">+${todayDelta}d</span> (<span class="num">${e.xBaseline}×</span> baseline) at ${e.portName} <span class="traj ${trajCls}">${verb}</span> to <span class="num">+${fcstDelta}d</span> (<span class="num">${e.xForecast}×</span>) over the next 4 weeks · <span class="meta">${e.confidence}% likely</span>`;
+  } else {
+    const dir = e.impactDays < 0 ? 'faster' : 'slower';
+    if(e.status === 'ACTIVE'){
+      forecastStmt = `<span class="traj active">${e.carrier} ${e.service}</span> now routing via ${e.toRoute} — <span class="num">${e.impactDays<0?'↓':'↑'}${Math.abs(e.impactDays)}d</span> ${dir} transit, sustained · <span class="meta">${e.confidence}% likely</span>`;
+    } else {
+      forecastStmt = `<span class="traj active">${e.carrier} ${e.service}</span> Suez return announced for Jun 2026 — would compress lane lead time by <span class="num">${Math.abs(e.impactDays)}d</span> if confirmed · <span class="meta">${e.confidence}% likely</span>`;
+    }
+  }
+
+  if(e.type === 'congestion'){
+    return `
+      <div class="dh-card">
+        <div class="dh-top">
+          <div class="dh-title-block">
+            <span class="dh-title">${e.portName}</span>
+            <span class="dh-unlocode">${e.unlocode}</span>
+            <span class="dh-tag">Port congestion</span>
+          </div>
+          <span class="dh-status-badge ${e.status}">${e.status} · ${e.trajectory}</span>
+        </div>
+        <div class="dh-meta">
+          ${e.region} · Active since ${fmtDate(e.activeSince)} · <strong>${e.queueCurrent} ships in queue</strong> (typical ${e.queueTypical}) · Week ending ${fmtDate(e.weekEnding)}
+        </div>
+        <p class="fc-stmt" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--bd);margin-bottom:0">${forecastStmt}</p>
+      </div>
+    `;
+  } else {
+    // ROUTING — combine subtext + card content into one sentence
+    const dir = e.impactDays < 0 ? 'faster' : 'slower';
+    const arr = e.impactDays < 0 ? '↓' : '↑';
+    const absImpact = `${arr}${Math.abs(e.impactDays)}d`;
+    let combined;
+    if(e.status === 'ACTIVE'){
+      combined = `<strong>${e.carrier} ${e.service}</strong> now routes <strong>${e.fromRoute} → ${e.toRoute}</strong> (effective ${fmtFullDate(e.effectiveDate)}) — <span class="impact-num ${dir}">${absImpact}</span> ${dir} transit vs baseline<span class="sep">·</span><strong>${e.totalExposure} TEU</strong> exposed<span class="sep">·</span><span class="dh-conf">${e.confidence}% likely sustained</span>`;
+    } else {
+      // Announced
+      const monthYear = e.effectiveLabel.replace(/^Eff\.\s*/i,'').replace(/^Announced for\s*/i,'');
+      combined = `<strong>${e.carrier} ${e.service}</strong> Suez return <strong>announced for ${monthYear}</strong> — would compress transit by <span class="impact-num ${dir}">${absImpact}</span> if confirmed<span class="sep">·</span><strong>${e.totalExposure} TEU</strong> exposed<span class="sep">·</span><span class="dh-conf">${e.confidence}% likely</span>`;
+    }
+    return `
+      <div class="dh-card">
+        <div class="dh-top">
+          <div class="dh-title-block">
+            <span class="dh-title">${e.carrier} ${e.service}</span>
+            <span class="dh-unlocode">${e.scac}</span>
+            <span class="dh-tag indigo">Routing change</span>
+          </div>
+          <span class="dh-status-badge ${e.status}">${e.status}</span>
+        </div>
+        <p class="dh-combined">${combined}</p>
+      </div>
+    `;
+  }
+}
+
+/* ── Detail: carrier dwell card (port congestion — supporting evidence) ── */
+function renderCarrierDwell(e){
+  if(e.type !== 'congestion') return '';
+  return `
+    <div class="evidence-card">
+      <div class="evidence-title">Why this is happening<span class="evidence-title-aux">· per-carrier dwell at ${e.portName}</span></div>
+      ${e.carriers.map(c => {
+        // Derive per-carrier multiplier from baseline
+        const xBase = (c.p80 / c.baseline).toFixed(1);
+        return `
+          <div class="carrier-row">
+            <span class="carrier-name"><span class="carrier-sev-dot ${c.severity}"></span>${c.abbr}</span>
+            <span class="carrier-multiplier ${c.severity}">${xBase}× baseline</span>
+            <span class="carrier-spk">${sparkline(c.history, sevColor(c.severity))}</span>
+            <span class="carrier-p80">${c.p80}d</span>
+            <span class="carrier-delta-wrap"><span class="carrier-delta ${c.severity}">${c.delta>0?'+':''}${c.delta.toFixed(1)}d</span></span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ── Detail: route diff (routing event — supporting evidence) ── */
+function renderRouteDiff(e){
+  if(e.type !== 'routing') return '';
+  const renderPorts = (ports, removed, added) => ports.map((p,i) => {
+    const isRemoved = removed && removed.includes(p);
+    const isAdded = added && added.includes(p);
+    const cls = isRemoved?'removed':isAdded?'added':'';
+    return (i>0?'<span class="route-arr">→</span>':'') + `<span class="route-port ${cls}">${p}</span>`;
+  }).join('');
+  return `
+    <div class="evidence-card">
+      <div class="evidence-title">Why this is happening<span class="evidence-title-aux">· route change diff</span></div>
+      <div class="route-diff">
+        <div class="route-row">
+          <span class="route-label curr">Cape (prev)</span>
+          <div class="route-ports">${renderPorts(e.routePrev, e.portsRemoved, [])}</div>
+        </div>
+        <div class="route-row">
+          <span class="route-label new">Suez (${e.status==='ACTIVE'?'new':'announced'})</span>
+          <div class="route-ports">${renderPorts(e.routeNew, [], e.portsAdded)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ── Detail: forecast card (combined sentence) ── */
+function renderForecast(e){
+  let stmt, pillExp, pillLikely;
+
+  if(e.type === 'congestion'){
+    const todayDelta = +(e.currentDwell - e.baselineDwell).toFixed(1);
+    const fcstDelta  = +(e.forecast4w - e.baselineDwell).toFixed(1);
+    const trajCls    = e.trajectory.toLowerCase();
+    const isChange   = (trajCls==='worsening' || trajCls==='improving') && fcstDelta !== todayDelta;
+    const verb       = trajCls==='worsening' ? 'likely to worsen'
+                     : trajCls==='improving' ? 'likely to clear'
+                     : 'likely to hold';
+    stmt = `<span class="num">+${todayDelta}d</span> at ${e.portName} <span class="traj ${trajCls}">${verb}</span>${isChange ? ` to <span class="num">+${fcstDelta}d</span> over the next 4 weeks` : ` for the next 4 weeks`}`;
+    pillExp = `${e.totalExposure} TEU exposed (May–Jun)`;
+    pillLikely = `${e.confidence}% likely`;
+  } else {
+    // Routing
+    const dir = e.impactDays < 0 ? 'faster' : 'slower';
+    if(e.status === 'ACTIVE'){
+      stmt = `<span class="traj active">${e.carrier} ${e.service}</span> now routing via ${e.toRoute} — <span class="num">${e.impactDays<0?'↓':'↑'}${Math.abs(e.impactDays)}d</span> ${dir} transit, sustained through May–Jun`;
+    } else {
+      stmt = `<span class="traj active">${e.carrier} ${e.service}</span> Suez return ${e.effectiveLabel.toLowerCase()} — would compress lane lead time by <span class="num">${Math.abs(e.impactDays)}d</span> if confirmed`;
+    }
+    pillExp = `${e.totalExposure} TEU exposed`;
+    pillLikely = `${e.confidence}% likely`;
+  }
+
+  return `
+    <div class="sec-card">
+      <div class="sec-title">Forecast</div>
+      <p class="fc-stmt">${stmt}</p>
+      <div class="fc-pills">
+        <span class="fc-pill">${pillExp}</span>
+        <span class="fc-pill meta">${pillLikely}</span>
+        <button class="fc-history">Show history ↓</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ── Detail: affected lanes — HERO list ── */
+function renderAffectedLanes(e){
+  // Sort by severity (action → watch → ok), then by TEU descending
+  const sevRank = {action:0, watch:1, ok:2};
+  const lanes = [...e.affectedLanes].sort((a,b) => {
+    if(sevRank[a.status] !== sevRank[b.status]) return sevRank[a.status] - sevRank[b.status];
+    return b.teuExposure - a.teuExposure;
+  });
+  const actionCount = lanes.filter(l => l.status==='action').length;
+  const watchCount  = lanes.filter(l => l.status==='watch').length;
+
+  return `
+    <div class="al-card">
+      <div class="al-header">
+        <div>
+          <div class="al-header-title">Affected lanes</div>
+          <div class="al-header-summary">
+            <strong>${actionCount}</strong> at risk · <strong>${watchCount}</strong> on watch
+          </div>
+        </div>
+        <span class="al-header-count">${lanes.length} lanes</span>
+      </div>
+      <div class="al-meta-line">
+        <span class="al-meta-stat"><strong>${e.totalExposure.toLocaleString()}</strong> TEU total exposure</span>
+        <span class="al-meta-divider"></span>
+        <span class="al-meta-stat">${e.type==='congestion' ? `Routing through <strong>${e.portName}</strong>` : `Served by <strong>${e.carrier} ${e.service}</strong>`}</span>
+        <span class="al-meta-divider"></span>
+        <span class="al-meta-stat">Sort: severity ↓</span>
+      </div>
+      <div class="al-list">
+        ${lanes.map(l => {
+          const impactDescriptor = e.type==='congestion'
+            ? `<strong>${l.carrierAffected}</strong> at ${l.carrierAlloc}% allocation · routes via ${e.portName}`
+            : `<strong>${l.carrierAffected}</strong> at ${l.carrierAlloc}% · shifting Cape → Suez`;
+          const teuSub = e.type==='congestion' ? 'May–Jun' : 'exposed';
+          return `
+            <div class="al-row" onclick="window.location.href='/split-v2?lane=${l.slug}'">
+              <div class="al-row-bar ${l.status}"></div>
+              <div class="al-row-spacer"></div>
+              <div class="al-row-lane">
+                <div class="al-row-name">${l.name}</div>
+                <div class="al-row-market">${l.market}</div>
+              </div>
+              <div class="al-row-impact">
+                <div class="al-row-impact-line">${impactDescriptor}</div>
+              </div>
+              <div>
+                <div class="al-row-gap ${gapClass(l.gap)}">${fmtGap(l.gap)}</div>
+                <div class="al-row-gap-sub">vs plan</div>
+              </div>
+              <div>
+                <div class="al-row-teu">${l.teuExposure}</div>
+                <div class="al-row-teu-sub">TEU ${teuSub}</div>
+              </div>
+              <div class="al-row-status">
+                <span class="al-row-tag ${statusTagClass(l.status)}">${statusTagLabel(l.status)}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ── Detail: recommended action (hero) ── */
+function renderRecommendation(e){
+  const r = e.rec;
+  return `
+    <div class="rec-card">
+      <div class="rec-top">
+        <div class="rec-eyebrow">Recommended action</div>
+        ${r.savings ? `<div class="rec-savings">Save ~$${r.savings}k</div>` : ''}
+      </div>
+      <div class="rec-title">${r.title}</div>
+      <div class="rec-desc">${r.desc}</div>
+      <div class="rec-cta-row">
+        <button class="rec-cta" onclick="window.location.href='/split-v2'">
+          ${r.ctaLabel} <span class="rec-cta-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/* ── Full detail render — lanes-first eye path ── */
+function renderDetail(slug){
+  const e = EVENTS[slug];
+  if(!e) return '';
+  return `
+    ${renderHeader(e)}
+    ${renderAffectedLanes(e)}
+    ${renderRecommendation(e)}
+    ${e.type==='congestion' ? renderCarrierDwell(e) : renderRouteDiff(e)}
+  `;
+}
+
+/* ── Render all ── */
+function renderAll(){
+  document.getElementById('event-list').innerHTML =
+    EVENT_ORDER.map(renderEventCard).join('');
+  document.getElementById('detail').innerHTML = renderDetail(selectedSlug);
+}
+
+function selectEvent(slug){
+  selectedSlug = slug;
+  renderAll();
+  document.getElementById('detail').scrollTop = 0;
+}
+
+renderAll();
+</script>
+
+</body>
+</html>

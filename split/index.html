@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Lead Time Optimization — Split Panel — Movement by project44</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════════════════════════════
+   MOVEMENT PLATFORM — DESIGN TOKENS
+   Source: d44-TMS/design-system/index.html (canonical token file)
+   Monochromatic indigo system — no purple routing variant
+══════════════════════════════════════════════════════════════════════ */
+:root{
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+
+  /* ── Raw design system tokens (verbatim from d44-TMS DS) ──────────── */
+  --color-primary-main:   #4f4cf3;
+  --color-primary-hover:  #3836d4;
+  --color-primary-active: #16147f;
+  --color-bg-default:     #ffffff;
+  --color-bg-secondary:   #f3f4f6;
+  --color-bg-tertiary:    #e5e7eb;
+  --color-bg-subtle:      #f9fafb;
+  --color-bg-danger:      #fef2f2;
+  --color-bg-success:     #ecfdf5;
+  --color-bg-info:        #e8ebff;
+  --color-bg-warning:     #fef3c7;
+  --color-border:         #e5e7eb;
+  --color-border-danger:  #991b1b;
+  --color-text-primary:   #030712;
+  --color-text-secondary: #374151;
+  --color-text-tertiary:  #6b7280;
+  --color-text-danger:    #b91c1c;
+  --color-text-success:   #047857;
+  --color-text-warning:   #ba7500;
+  --color-text-disabled:  #9ca3af;
+  --color-text-info:      #5f5cff;
+  --shadow-small:  0px 4px 16px -8px rgba(56,54,212,.16),0px 0px 1px 0px rgba(56,54,212,.50);
+  --shadow-medium: 0px 12px 16px -8px rgba(56,54,212,.08),0px 2px 2px 0px rgba(56,54,212,.07),0px -1px 2px 0px rgba(56,54,212,.02);
+
+  /* ── LTO aliases → DS tokens ──────────────────────────────────────── */
+  --nav:            #16147f;
+  --primary:        var(--color-primary-main);
+  --primary-hover:  var(--color-primary-hover);
+  --primary-bg:     var(--color-bg-info);
+  --text:           var(--color-text-primary);
+  --text-2:         var(--color-text-secondary);
+  --text-3:         var(--color-text-tertiary);
+  --text-dis:       var(--color-text-disabled);
+  --bg:             var(--color-bg-subtle);
+  --surface:        var(--color-bg-default);
+  --bd:             var(--color-border);
+  --bd-strong:      #d1d5db;
+  /* Danger (Red) */
+  --danger-t:       var(--color-text-danger);
+  --danger-bg:      var(--color-bg-danger);
+  --danger-bd:      #fca5a5;
+  /* Success (Green) */
+  --success-t:      var(--color-text-success);
+  --success-bg:     var(--color-bg-success);
+  --success-bd:     #6ee7b7;
+  /* Warning (Amber) */
+  --warn-t:         var(--color-text-warning);
+  --warn-bg:        var(--color-bg-warning);
+  --warn-bd:        #fde68a;
+  /* Routing — merged into info/indigo for monochromatic system */
+  --route-t:        var(--color-text-info);
+  --route-bg:       var(--color-bg-info);
+  --route-bd:       rgba(79,76,243,.30);
+  /* Shadows */
+  --shadow-sm:      var(--shadow-small);
+  --shadow-md:      var(--shadow-medium);
+  --card-shadow:    var(--shadow-small);
+  --card-shadow-hover: 0px 6px 20px -8px rgba(56,54,212,.24),0px 0px 2px 0px rgba(56,54,212,.60);
+  /* Radius */
+  --radius:         12px;
+  --radius-sm:      4px;
+  --radius-full:    9999px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:14px;line-height:20px;color:var(--text);background:var(--surface);-webkit-font-smoothing:antialiased}
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+.layout{display:flex;height:100vh;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+.sidebar{width:56px;flex-shrink:0;z-index:100;height:100vh;overflow:hidden;border-right:1px solid rgba(255,255,255,0.08)}
+
+/* ── Topbar ──────────────────────────────────────────────────────────── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--bd);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;flex-shrink:0;gap:0}
+.topbar-left{display:flex;align-items:center;gap:0;flex:1;min-width:0}
+.topbar-title{font-size:16px;font-weight:700;line-height:24px;letter-spacing:-.01em;color:var(--text);white-space:nowrap;margin-right:14px}
+.tab-group{display:flex;align-items:center;background:var(--color-bg-secondary);border-radius:20px;padding:3px;gap:2px}
+.tab-pill{padding:4px 14px;border-radius:16px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-2);cursor:pointer;border:none;background:transparent;transition:all .12s;font-family:var(--font);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tab-pill:hover{color:var(--text);background:rgba(0,0,0,.05)}
+.tab-pill.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
+.tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10px;font-weight:700;background:var(--danger-t);color:#fff;line-height:1}
+.tab-pill:not(.active) .tab-count{background:rgba(198,40,40,.12);color:var(--danger-t)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.topbar-badge{font-size:12px;font-weight:600;line-height:18px;background:transparent;color:var(--text-3);letter-spacing:0}
+.freshness{display:flex;align-items:center;gap:5px;font-size:12px;line-height:18px;color:var(--text-3)}
+.freshness-dot{width:6px;height:6px;border-radius:50%;background:#43a047;flex-shrink:0}
+.freshness-sep{color:var(--bd-strong);margin:0 2px}
+
+/* ── Split body ──────────────────────────────────────────────────────── */
+.split-body{flex:1;display:flex;overflow:hidden;padding:0 24px}
+
+/* ── Split frame — bordered container inset by 24px on each side ──────── */
+.split-frame{flex:1;display:flex;overflow:hidden;border:1px solid var(--bd);border-bottom:none;border-radius:12px 12px 0 0}
+
+/* ── List panel ──────────────────────────────────────────────────────── */
+.list-panel{width:538px;flex-shrink:0;border-right:1px solid var(--bd);display:flex;flex-direction:column;background:var(--surface);overflow:hidden;border-radius:12px 0 0 0}
+
+/* List panel header — unified section, single bottom border */
+.list-panel-head{flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--bd);padding:12px 16px 0}
+.search-wrap{position:relative;margin-bottom:10px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-3);pointer-events:none;display:flex}
+.search-input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--bd);border-radius:8px;font-size:14px;font-weight:400;line-height:20px;color:var(--text);background:var(--color-bg-subtle);font-family:var(--font);outline:none;transition:border-color .1s;box-sizing:border-box}
+.search-input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(79,76,243,.08)}
+.search-input::placeholder{color:var(--text-dis)}
+
+/* Filters row — chips fill full width */
+.list-panel-filters{display:flex;align-items:center;gap:8px;padding-bottom:8px}
+.filter-chip{flex:1;padding:5px 10px;border-radius:var(--radius-full);font-size:12px;font-weight:600;line-height:18px;cursor:pointer;border:1px solid var(--bd);font-family:var(--font);transition:all .15s;background:var(--surface);color:var(--text-2);white-space:nowrap;text-align:center}
+.filter-chip:hover{background:var(--color-bg-tertiary)}
+.filter-chip.active{background:var(--primary);color:#fff;border-color:transparent}
+/* More filters chip + panel */
+.more-filters-wrap{flex:1;position:relative}
+.more-filters-btn{width:100%;padding:5px 10px;border-radius:var(--radius-full);font-size:12px;font-weight:600;line-height:18px;cursor:pointer;border:1px solid var(--bd);font-family:var(--font);background:var(--surface);color:var(--text-2);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;box-sizing:border-box}
+.more-filters-btn:hover{background:var(--color-bg-tertiary)}
+.more-filters-btn.has-active{border-color:var(--primary);color:var(--primary);background:rgba(79,76,243,.06)}
+.mf-badge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--primary);color:#fff;font-size:10px;font-weight:700;line-height:1}
+.more-filters-btn.has-active .mf-badge{background:var(--primary)}
+.mf-overlay{position:fixed;inset:0;z-index:99}
+.more-filters-panel{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--bd);border-radius:12px;padding:16px;z-index:100;min-width:256px;box-shadow:0 4px 16px rgba(9,21,33,.12),0 8px 32px rgba(9,21,33,.08);display:flex;flex-direction:column;gap:10px}
+.mf-row{display:flex;flex-direction:column;gap:5px}
+.mf-row-label{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text-3);text-transform:uppercase}
+.mf-select-wrap{position:relative}
+.mf-select{width:100%;height:38px;font-size:13px;font-weight:400;color:var(--text-2);background:var(--surface);border:1px solid var(--bd-strong);border-radius:var(--radius-full);padding:0 36px 0 16px;cursor:pointer;font-family:var(--font);outline:none;appearance:none;-webkit-appearance:none;box-sizing:border-box;transition:border-color .12s,box-shadow .12s;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.mf-select:hover{border-color:var(--bd-strong)}
+.mf-select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,76,243,.08)}
+.mf-divider{height:1px;background:var(--bd);margin:2px -4px}
+.mf-clear-row{display:flex;justify-content:flex-end}
+.mf-clear-btn{font-size:12px;font-weight:600;color:var(--text-3);background:none;border:none;cursor:pointer;font-family:var(--font);padding:0}
+.mf-clear-btn:hover{color:var(--danger-t)}
+/* Sort in meta row */
+.sort-wrap{display:flex;align-items:center;gap:4px}
+.sort-label{font-size:12px;font-weight:500;color:var(--text-3);white-space:nowrap}
+.sort-select{font-size:12px;font-weight:600;color:var(--primary);background:transparent;border:none;cursor:pointer;font-family:var(--font);padding:0;outline:none;appearance:none;-webkit-appearance:none}
+/* Count row */
+.list-panel-meta{padding:5px 16px 8px;font-size:12px;line-height:18px;color:var(--text-3);background:var(--surface);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.list-panel-meta strong{color:var(--text-2);font-weight:600}
+.meta-right{display:flex;align-items:center;gap:8px}
+.count-clear{font-size:12px;font-weight:600;color:var(--text-3);background:none;border:none;cursor:pointer;font-family:var(--font);padding:0;line-height:18px}
+.count-clear:hover{color:var(--danger-t);text-decoration:underline}
+
+/* Lane list scroll area */
+.lane-list{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#F9FAFB}
+
+/* ── Lane list item — card style (matches Figma) ─────────────────────── */
+.lane-item{
+  background:var(--surface);
+  border:none;
+  border-radius:16px;
+  padding:18px 20px;
+  cursor:pointer;
+  box-shadow:var(--card-shadow);
+  transition:box-shadow .12s,transform .1s;
+  flex-shrink:0;
+}
+.lane-item:hover{box-shadow:var(--card-shadow-hover);transform:translateY(-1px)}
+.lane-item.selected{
+  background:var(--surface);
+  box-shadow:0 0 0 1px #9BA4FF,var(--card-shadow);
+  transform:none;
+}
+/* Lane card rows */
+.li-row1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.li-row2{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.li-name{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.li-status-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--radius-full);font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;flex-shrink:0}
+.li-status-pill.action{background:var(--danger-bg);color:var(--danger-t)}
+.li-status-pill.watch{background:var(--warn-bg);color:var(--warn-t)}
+/* Meta row — two lines */
+.li-meta-row{display:flex;flex-direction:column;gap:5px;min-width:0}
+.li-meta-line1{display:flex;align-items:center;gap:8px}
+.li-market-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:var(--radius-full);font-size:11px;font-weight:500;line-height:16px;background:var(--surface);color:var(--text-2);border:1px solid var(--bd-strong);white-space:nowrap;flex-shrink:0}
+.li-teu-tag{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;flex-shrink:0}
+.li-teu-tag span{font-weight:400;color:var(--text-3)}
+.li-meta-line2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.li-carrier-dot{width:5px;height:5px;border-radius:50%;background:var(--primary);flex-shrink:0}
+.li-carrier-name{font-size:11px;font-weight:500;color:var(--text-2);white-space:nowrap}
+/* Gap group */
+.li-gap-group{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:1px}
+.li-gap{font-size:13px;font-weight:700;line-height:18px;letter-spacing:-.02em;white-space:nowrap}
+.li-gap.danger{color:var(--danger-t)}
+.li-gap.warn{color:var(--warn-t)}
+.li-gap.neutral{color:var(--text-3)}
+.li-gap-label{font-size:11px;font-weight:400;color:var(--text-3);line-height:14px}
+/* Subtitle — signal note, visually separated */
+.li-subtitle{font-size:11px;font-style:italic;font-weight:400;line-height:16px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}
+
+/* ── Scorecard section ───────────────────────────────────────────────── */
+.scorecard-section{background:var(--surface);padding:24px 24px 24px;flex-shrink:0}
+.scorecard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sc-card{background:var(--surface);border:none;border-radius:16px;padding:14px 16px;box-shadow:var(--card-shadow);display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.sc-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sc-card-head-left{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0}
+.sc-card-icon{width:24px;height:24px;border-radius:50%;background:#E9EAFA;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc-card-title{font-size:13px;font-weight:600;line-height:18px;color:var(--text-2);letter-spacing:-.01em}
+.sc-card-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sc-num-group{display:flex;align-items:baseline;gap:5px}
+.sc-num{font-size:32px;font-weight:700;line-height:1;letter-spacing:-.03em;color:var(--text)}
+.sc-unit{font-size:14px;font-weight:400;color:var(--text-3);line-height:1}
+.sc-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap}
+.sc-badge.danger{background:var(--danger-bg);color:var(--danger-t)}
+.sc-badge.warn{background:var(--warn-bg);color:var(--warn-t)}
+.sc-badge.success{background:var(--success-bg);color:var(--success-t)}
+.sc-badge.info{background:var(--color-bg-info);color:var(--primary)}
+.sc-card.clickable{cursor:pointer;transition:box-shadow .15s,transform .1s}
+.sc-card.clickable:hover{box-shadow:var(--card-shadow-hover);transform:translateY(-1px)}
+.sc-card.clickable.sc-active{box-shadow:0 0 0 2px var(--primary),var(--card-shadow);background:var(--color-bg-info)}
+.sc-view-hint{font-size:11px;font-weight:500;color:var(--primary);margin-top:6px;opacity:0;transition:opacity .15s}
+.sc-card.clickable:hover .sc-view-hint{opacity:1}
+
+/* ── Detail panel ────────────────────────────────────────────────────── */
+.detail-panel{flex:1;overflow-y:auto;padding:24px;background:var(--surface)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   KPI CARDS — matches d44-TMS snapshot card pattern exactly
+══════════════════════════════════════════════════════════════════════ */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.kpi-v2{background:var(--surface);border:none;border-radius:16px;padding:18px 20px 16px;box-shadow:var(--card-shadow);display:flex;flex-direction:column;gap:20px}
+.kpi-v2-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.kpi-v2-head-left{display:flex;align-items:flex-start;gap:9px;flex:1;min-width:0}
+.kpi-v2-icon{width:28px;height:28px;border-radius:8px;background:var(--color-bg-info);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.kpi-v2-label{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.kpi-v2-menu{color:var(--text-dis);cursor:pointer;flex-shrink:0;padding:2px;border-radius:4px;transition:background .1s,color .1s;line-height:0}
+.kpi-v2-menu:hover{background:var(--color-bg-secondary);color:var(--text-2)}
+.kpi-v2-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-v2-num{display:flex;align-items:baseline;gap:5px}
+.kpi-v2-value{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:42px;color:var(--text)}
+.kpi-v2-unit{font-size:14px;font-weight:400;line-height:20px;color:var(--text-3)}
+.kpi-v2-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9999px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;background:var(--color-bg-info);color:var(--color-text-info);border:1px solid rgba(79,76,243,.15)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SIGNAL LEGEND
+══════════════════════════════════════════════════════════════════════ */
+.sig-legend{display:flex;align-items:center;gap:16px;padding:0 0 10px;font-size:12px;line-height:18px;color:var(--text-2);flex-wrap:wrap;border-bottom:1px solid var(--bd);margin-bottom:14px}
+.sig-legend-label{font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);margin-right:4px}
+.sig-leg-item{display:flex;align-items:center;gap:5px}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg-dot.danger{background:var(--danger-t)}.leg-dot.warn{background:var(--warn-t)}.leg-dot.route{background:var(--route-t)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   TABLE
+══════════════════════════════════════════════════════════════════════ */
+.tbl-wrap{background:var(--surface);border:none;border-radius:var(--radius);overflow:hidden;margin-bottom:16px;box-shadow:var(--card-shadow)}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--surface);white-space:nowrap}
+thead th.r{text-align:right}
+.th-wrap{display:inline-flex;align-items:center;gap:4px}
+.th-i{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:rgba(0,0,0,.08);color:var(--text-3);font-size:8px;font-weight:700;cursor:help;position:relative;flex-shrink:0;font-style:italic}
+.th-i:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:400;line-height:18px;font-style:normal;white-space:normal;max-width:240px;z-index:999;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--bd);font-size:14px;line-height:20px;vertical-align:middle}
+tbody td.r{text-align:right}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover td{background:var(--color-bg-info)}
+.tbl-group-hdr td{padding:7px 14px;font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);background:var(--color-bg-subtle);border-bottom:1px solid var(--bd);letter-spacing:.01em}
+.tbl-expander td{padding:0}
+.expander-inner{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:12px;font-weight:600;line-height:18px;color:var(--text-2);cursor:pointer;background:var(--color-bg-subtle);border-bottom:1px solid var(--bd)}
+.expander-inner:hover{background:var(--color-bg-secondary);color:var(--text)}
+.exp-arrow{font-size:9px;transition:transform .18s;display:inline-block;color:var(--text-3)}
+.exp-arrow.open{transform:rotate(90deg)}
+
+/* ── Tags / chips ────────────────────────────────────────────────────── */
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap}
+.tag.action{background:var(--danger-bg);color:var(--danger-t)}
+.tag.watch{background:var(--primary-bg);color:var(--primary)}
+.tag.ok{background:var(--success-bg);color:var(--success-t)}
+.tag.neutral{background:var(--color-bg-secondary);color:var(--text-2)}
+.tag.routing-tag{background:var(--route-bg);color:var(--route-t)}
+.tag.congestion{background:var(--danger-bg);color:var(--danger-t)}
+.tag.warn-tag{background:var(--warn-bg);color:var(--warn-t)}
+
+/* ── Signal dots ─────────────────────────────────────────────────────── */
+.sig-dots{display:flex;gap:4px;align-items:center}
+.sig-dot{width:9px;height:9px;border-radius:50%;cursor:default;flex-shrink:0;position:relative}
+.sig-dot.crit{background:var(--danger-t)}.sig-dot.warn{background:var(--warn-t)}.sig-dot.route{background:var(--route-t)}.sig-dot.none{background:var(--bd)}
+.sig-dot[title]:hover::after{content:attr(title);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:5px 9px;border-radius:5px;font-size:12px;line-height:18px;white-space:nowrap;z-index:999;font-family:var(--font);font-weight:400;pointer-events:none}
+
+/* ── Lane name ───────────────────────────────────────────────────────── */
+.lane-name{font-weight:600;font-size:14px;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.lane-sub{font-size:12px;line-height:18px;color:var(--text-3);margin-top:1px;max-width:340px}
+
+/* ── Gap values ──────────────────────────────────────────────────────── */
+.gap-danger{color:var(--danger-t);font-weight:600}
+.gap-warn{color:var(--warn-t);font-weight:600}
+
+/* ══════════════════════════════════════════════════════════════════════
+   LANE DETAIL — redesigned for narrative clarity
+══════════════════════════════════════════════════════════════════════ */
+
+/* Header: no box, just a clean section */
+.detail-merged-card{border-radius:var(--radius);margin-bottom:12px;box-shadow:var(--card-shadow);overflow:hidden}
+.detail-merged-card .ld-header{border-radius:0;margin-bottom:0;box-shadow:none}
+.detail-merged-card .scenario-card{border-radius:0;margin-bottom:0;box-shadow:none;border-top:1px solid var(--bd)}
+.ld-header{background:var(--surface);border:none;border-radius:var(--radius);padding:24px;margin-bottom:12px;box-shadow:var(--card-shadow)}
+.ld-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px}
+.ld-title{font-size:20px;font-weight:700;line-height:30px;letter-spacing:-.01em;color:var(--text)}
+.ld-meta{font-size:12px;line-height:18px;color:var(--text-3);margin-bottom:14px}
+
+/* Problem statement — plain English, bold */
+.ld-problem{padding:16px 0 0;border-top:1px solid var(--bd);display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.ld-problem-left{}
+.ld-problem-statement{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.ld-problem-num{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.ld-problem-num.danger{color:var(--danger-t)}.ld-problem-num.warn{color:var(--warn-t)}.ld-problem-num.ok{color:var(--success-t)}
+.ld-problem-verb{font-size:16px;font-weight:600;color:var(--text-2);line-height:1}
+.ld-problem-context{font-size:12px;color:var(--text-3);line-height:18px}
+.ld-problem-right{text-align:right;flex-shrink:0;min-width:160px}
+.ld-problem-right .ld-compare-row{display:flex;align-items:baseline;gap:12px;justify-content:space-between;margin-bottom:4px}
+.ld-compare-val{font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.01em;white-space:nowrap}
+.ld-compare-label{font-size:11px;color:var(--text-3);white-space:nowrap}
+.ld-compare-sep{font-size:11px;color:var(--bd-strong);text-align:right;display:block;margin:2px 0}
+
+/* Exposure row — inside the header card */
+.ld-exposure{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:10px 14px;background:var(--danger-bg);border:1px solid var(--danger-bd);border-radius:8px}
+.ld-exposure-label{font-size:12px;color:var(--danger-t)}
+.ld-exposure-val{font-size:14px;font-weight:700;color:var(--danger-t)}
+
+/* Recommended action — the focal point */
+.rec-box{background:transparent;border:1px solid var(--bd);border-radius:var(--radius);padding:16px 20px;margin:12px 0 0}
+.rec-headline{font-size:15px;font-weight:700;line-height:22px;color:var(--text);margin-bottom:5px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.rec-headline-eyebrow{font-size:11px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:.06em;background:rgba(79,76,243,.12);padding:2px 8px;border-radius:var(--radius-full);white-space:nowrap;flex-shrink:0}
+.rec-text{font-size:13px;line-height:20px;color:var(--text-2);font-weight:400}
+
+/* Routing note — inline in meta */
+.ld-routing-note{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--warn-t);background:var(--warn-bg);padding:2px 8px;border-radius:var(--radius-full);white-space:nowrap;margin-left:8px}
+/* Inline signal row — inside the problem block */
+.ld-inline-signal{display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}
+.ld-inline-signal-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ld-inline-signal-dot.danger{background:var(--danger-t)}.ld-inline-signal-dot.warn{background:var(--warn-t)}.ld-inline-signal-dot.route{background:var(--route-t)}
+.ld-inline-signal-text{font-size:12px;line-height:18px;color:var(--text-2)}
+.ld-inline-signal-text strong{color:var(--text);font-weight:600}
+.ld-inline-signal-badge{font-size:11px;font-weight:600;padding:1px 7px;border-radius:var(--radius-full);white-space:nowrap;flex-shrink:0;margin-top:2px}
+.ld-inline-signal-badge.danger{background:var(--danger-bg);color:var(--danger-t)}
+.ld-inline-signal-badge.route{background:var(--route-bg);color:var(--route-t)}
+
+/* Section wrapper — consistent spacing */
+.ld-section{background:var(--surface);border:none;border-radius:var(--radius);overflow:hidden;margin-bottom:10px;box-shadow:var(--card-shadow)}
+.ld-section-pad{padding:16px 20px}
+
+/* Legacy ld-m still used in tables */
+.ld-m .ml{font-size:12px;font-weight:400;line-height:18px;color:var(--text-3);margin-bottom:3px}
+.ld-m .mv{font-size:20px;font-weight:700;line-height:28px;letter-spacing:-.01em;color:var(--text)}
+.ld-m .md{font-size:11px;line-height:16px;margin-top:3px;color:var(--text-3)}
+.ld-m .md.danger{color:var(--danger-t)}.ld-m .md.success{color:var(--success-t)}.ld-m .md.info{color:var(--primary)}
+
+/* ── Section labels ──────────────────────────────────────────────────── */
+.sec-hdr{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text-2);margin:22px 0 10px;padding-bottom:0}
+
+/* ── Fleet distribution strip ───────────────────────────────────────── */
+.fleet-strip{background:var(--surface);border:none;border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;box-shadow:var(--card-shadow)}
+.fleet-strip-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fleet-strip-label{font-size:12px;font-weight:600;line-height:18px;color:var(--text-3)}
+.fleet-strip-legend{display:flex;gap:16px}
+.fleet-leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2)}
+.fleet-leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.fleet-leg-dot.action{background:#4f4cf3}.fleet-leg-dot.watch{background:#a5aee8}.fleet-leg-dot.ok{background:#d4d7f7}
+.fleet-bar{display:flex;height:8px;border-radius:100px;overflow:hidden;background:var(--color-bg-tertiary)}
+.fleet-seg{height:100%;transition:width .3s}
+.fleet-seg.action{background:#4f4cf3}.fleet-seg.watch{background:#a5aee8}.fleet-seg.ok{background:#d4d7f7}
+.fleet-departure{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)}
+.fleet-dep-bar{display:flex;height:20px;border-radius:5px;overflow:hidden;flex:1;max-width:200px;border:1px solid var(--bd)}
+.fleet-dep-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.fleet-dep-seg.may{background:#4f4cf3;color:#fff}
+.fleet-dep-seg.jun{background:#a5aee8;color:#16147f}
+
+/* ── Signal / alert cards ────────────────────────────────────────────── */
+.sig-card{background:var(--surface);border:none;border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;box-shadow:var(--card-shadow)}
+.sig-card.danger{border-left:3px solid var(--danger-t)}.sig-card.warn{border-left:3px solid var(--warn-t)}.sig-card.route{border-left:3px solid var(--route-t)}.sig-card.success{border-left:3px solid var(--success-t)}
+.sc-type{font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);margin-bottom:6px;letter-spacing:.01em}
+.sig-card.danger .sc-type{color:var(--danger-t)}.sig-card.warn .sc-type{color:var(--warn-t)}.sig-card.route .sc-type{color:var(--route-t)}.sig-card.success .sc-type{color:var(--success-t)}
+.sig-card p{font-size:14px;line-height:20px;color:var(--text-2);margin-bottom:4px}.sig-card p:last-child{margin:0}.sig-card strong{color:var(--text);font-weight:600}
+
+/* ── Allocation simulator ────────────────────────────────────────────── */
+.sim-card{background:var(--surface);border:none;border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--card-shadow)}
+
+/* Slider section */
+.sim-slider-section{padding:20px 20px 16px;border-bottom:1px solid var(--bd)}
+.sim-slider-eyebrow{font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px}
+.sim-range{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:4px;border-radius:2px;
+  background:linear-gradient(to right,var(--primary) var(--sim-fill,0%),var(--color-bg-tertiary) var(--sim-fill,0%));
+  outline:none;cursor:pointer;display:block;margin-bottom:10px;
+}
+.sim-range::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--primary);border:2.5px solid #fff;
+  box-shadow:0 1px 6px rgba(56,54,212,.35);cursor:grab;
+  transition:transform .1s,box-shadow .1s;
+}
+.sim-range::-webkit-slider-thumb:active{transform:scale(1.2);cursor:grabbing}
+.sim-range::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;border:2.5px solid #fff;
+  background:var(--primary);box-shadow:0 1px 6px rgba(56,54,212,.35);cursor:grab;
+}
+.sim-tick-labels{display:flex;justify-content:space-between}
+.sim-tick-label{font-size:11px;font-weight:600;color:var(--text-3);cursor:pointer;text-align:center;flex:1;line-height:16px;transition:color .12s;-webkit-user-select:none;user-select:none}
+.sim-tick-label:first-child{text-align:left}.sim-tick-label:last-child{text-align:right}
+.sim-tick-label.active{color:var(--primary)}
+.sim-tick-label:hover:not(.active){color:var(--text-2)}
+
+/* KPI strip */
+.sim-kpis{display:flex;align-items:center;gap:0;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.sim-kpi{display:flex;flex-direction:column;gap:3px;flex:1}
+.sim-kpi+.sim-kpi{border-left:1px solid var(--bd);padding-left:20px}
+.sim-kpi-label{font-size:11px;font-weight:600;color:var(--text-3);line-height:16px;text-transform:uppercase;letter-spacing:.03em}
+.sim-kpi-val{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:34px;color:var(--text);transition:color .2s}
+.sim-kpi-val.danger{color:var(--danger-t)}.sim-kpi-val.success{color:var(--success-t)}
+.sim-savings-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:var(--radius-full);background:var(--success-bg);color:var(--success-t);font-size:12px;font-weight:600;margin-left:auto;white-space:nowrap;transition:opacity .2s}
+
+/* Body / distribution */
+.scn-body{padding:16px 20px}
+.dist-bar{display:flex;height:20px;border-radius:4px;overflow:hidden;min-width:180px}
+.dist-bar>div{transition:width .3s ease}
+.dist-legend{display:flex;gap:12px;margin-top:9px;flex-wrap:wrap}
+.dl-item{display:flex;align-items:center;gap:4px;font-size:12px;line-height:18px;color:var(--text-2)}
+.dl-swatch{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* ── Congestion scenario tabs ─────────────────────────────────────── */
+.scn-tabs{display:flex;align-items:center;background:var(--color-bg-secondary);border-radius:20px;padding:3px;gap:2px;margin-bottom:8px;width:fit-content}
+.scn-tab{padding:5px 14px;border-radius:16px;font-size:13px;font-weight:400;line-height:20px;color:var(--text-2);cursor:pointer;border:none;background:transparent;transition:all .12s;font-family:var(--font);white-space:nowrap}
+.scn-tab:hover{color:var(--text);background:rgba(0,0,0,.05)}
+.scn-tab.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
+/* Congestion scenario panel */
+.scn-panel{background:var(--surface);border:none;border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--card-shadow)}
+.scn-panel-hdr{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:baseline;justify-content:space-between;background:var(--surface)}
+.scn-panel-hdr .ph-title{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.scn-panel-hdr .ph-meta{font-size:12px;line-height:18px;color:var(--text-3);display:flex;gap:16px}
+
+/* ── Carrier table wrapper ───────────────────────────────────────────── */
+.carrier-wrap{background:var(--surface);border:none;border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--card-shadow)}
+
+/* ── Footer note ─────────────────────────────────────────────────────── */
+.fn{font-size:12px;line-height:18px;color:var(--text-dis);margin-top:20px;padding-top:12px;border-top:1px solid var(--bd)}
+.fn .signal-note{color:var(--warn-t);font-weight:600}
+
+/* ── Synthetic / pilot badge ─────────────────────────────────────────── */
+.synthetic{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:18px;color:var(--warn-t);background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:100px;padding:2px 9px}
+
+/* ══ Disruption Signal ════════════════════════════════════════════════ */
+.ds-card{border-left:3px solid var(--primary);padding:14px 16px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--card-shadow);margin-bottom:12px}
+.ds-card.warn-sig{border-left-color:var(--warn-t)}
+.ds-card.danger-sig{border-left-color:var(--danger-t)}
+.ds-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.ds-type{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--primary);text-transform:uppercase;font-family:monospace}
+.ds-type.warn-sig{color:var(--warn-t)}
+.ds-type.danger-sig{color:var(--danger-t)}
+.ds-date{font-size:11px;color:var(--text-3);white-space:nowrap;flex-shrink:0}
+.ds-desc{font-size:13px;line-height:20px;color:var(--text-2);margin-bottom:10px}
+.ds-routes{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.ds-route-row{display:flex;align-items:center;gap:0;padding:5px 8px;border-radius:8px}
+.ds-route-row.is-prev{background:rgba(0,0,0,.02)}
+.ds-route-row.is-curr{background:rgba(0,0,0,.02)}
+.ds-route-row.is-new{background:rgba(79,76,243,.03)}
+.ds-route-row.is-ann{background:rgba(245,158,11,.04)}
+.ds-route-label{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin-right:12px;white-space:nowrap;flex-shrink:0}
+.ds-route-label.lbl-prev{background:#f3f4f6;color:#9ca3af}
+.ds-route-label.lbl-curr{background:#f3f4f6;color:#9ca3af}
+.ds-route-label.lbl-new{background:rgba(79,76,243,.1);color:var(--primary)}
+.ds-route-label.lbl-ann{background:rgba(245,158,11,.1);color:#d97706}
+.ds-route-ports{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.ds-port{font-size:11px;padding:2px 8px;border-radius:4px;white-space:nowrap;color:var(--text-2);display:inline-flex;align-items:center}
+.ds-port.new-port{border:1.5px solid var(--primary);color:var(--primary);background:rgba(79,76,243,.06)}
+.ds-port.removed-port{border:1px solid var(--bd);color:var(--text-3);text-decoration:line-through;background:var(--color-bg-secondary)}
+.ds-port.congested-port{border:1.5px solid var(--danger-t);color:var(--danger-t);background:var(--danger-bg)}
+.ds-port.warn-port{border:1.5px solid var(--warn-t);color:var(--warn-t);background:var(--warn-bg)}
+.ds-arr{font-size:11px;color:var(--text-3);padding:0 3px;flex-shrink:0}
+
+/* ══ Three-scenario tabs ══════════════════════════════════════════════ */
+.s3-tabs{display:flex;align-items:center;background:var(--color-bg-secondary);border-radius:20px;padding:3px;gap:2px;width:fit-content;margin-bottom:14px}
+.s3-tab{padding:5px 16px;border-radius:16px;font-size:13px;font-weight:400;line-height:20px;color:var(--text-2);cursor:pointer;border:none;background:transparent;font-family:var(--font);white-space:nowrap;transition:all .12s}
+.s3-tab:hover{color:var(--text);background:rgba(0,0,0,.05)}
+.s3-tab.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
+.s3-panel{background:transparent;border:none;border-radius:var(--radius);overflow:hidden;margin-bottom:0}
+.s3-hdr{display:flex;align-items:stretch;border-radius:10px;overflow:hidden;border:1px solid var(--bd);margin-bottom:14px}
+.s3-metric{flex:1;padding:11px 14px;display:flex;flex-direction:column;gap:3px;border-right:1px solid var(--bd);background:rgba(255,255,255,0.55)}
+.s3-metric:last-child{border-right:none}
+.s3-metric-val{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--text)}
+.s3-metric-val.danger{color:var(--danger-t)}
+.s3-metric-val.warn{color:var(--warn-t)}
+.s3-metric-val.success{color:var(--success-t)}
+.s3-metric-label{font-size:10px;color:var(--text-3);font-weight:500;margin-top:2px}
+.s3-rec{padding:2px 0 0}
+.s3-rec-label{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.s3-rec-text{font-size:12.5px;line-height:20px;color:var(--text-3)}
+
+/* ══ Multi-carrier simulator ══════════════════════════════════════════ */
+.mcs-card{background:var(--surface);border:none;border-radius:var(--radius);overflow:hidden;margin-bottom:12px;box-shadow:var(--card-shadow)}
+.mcs-hdr{padding:10px 16px;border-bottom:1px solid var(--bd);font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:7px}
+.mcs-body{display:flex}
+.mcs-sliders{flex:1;padding:16px 20px;border-right:1px solid var(--bd);min-width:0}
+.mcs-sliders-label{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px}
+.mcs-carrier-row{margin-bottom:14px}
+.mcs-carrier-row:last-child{margin-bottom:0}
+.mcs-carrier-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.mcs-carrier-info{display:flex;align-items:center;gap:7px}
+.mcs-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.mcs-cname{font-size:13px;font-weight:600;color:var(--text)}
+.mcs-csub{font-size:11px;color:var(--text-3)}
+.mcs-cpct{font-size:13px;font-weight:700;color:var(--text);min-width:32px;text-align:right}
+.mcs-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;outline:none;cursor:pointer;display:block}
+.mcs-range::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:grab;transition:transform .1s}
+.mcs-range::-webkit-slider-thumb:active{transform:scale(1.2);cursor:grabbing}
+.mcs-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;cursor:grab}
+.mcs-estimate{width:280px;flex-shrink:0;padding:20px}
+.mcs-est-label{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--primary);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:5px;background:var(--color-bg-info);padding:6px 10px;border-radius:8px}
+.mcs-est-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mcs-est-key{font-size:12px;color:var(--text-3)}
+.mcs-est-right{text-align:right}
+.mcs-est-val{font-size:15px;font-weight:700;color:var(--text);display:block}
+.mcs-est-val.danger{color:var(--danger-t)}
+.mcs-est-val.warn{color:var(--warn-t)}
+.mcs-est-val.success{color:var(--success-t)}
+.mcs-est-sub{font-size:10px;color:var(--text-3)}
+.mcs-reset{width:100%;margin-top:14px;padding:7px;border-radius:8px;font-size:12px;font-weight:500;color:var(--text-2);background:var(--color-bg-secondary);border:1px solid var(--bd);cursor:pointer;font-family:var(--font);transition:background .12s}
+.mcs-reset:hover{background:var(--color-bg-tertiary)}
+.mcs-copy{width:100%;margin-top:8px;padding:7px;border-radius:8px;font-size:12px;font-weight:500;color:var(--primary);background:var(--color-bg-info);border:1px solid rgba(79,76,243,.2);cursor:pointer;font-family:var(--font);transition:all .12s}.mcs-copy:hover{background:rgba(79,76,243,.12)}.mcs-copy.copied{color:var(--success-t);background:var(--success-bg);border-color:var(--success-bd)}
+
+/* ══ Unified scenario card ═══════════════════════════════════════════ */
+.scenario-card{position:relative;background:linear-gradient(135deg,rgba(244,114,182,0.07) 0%,rgba(192,132,252,0.07) 50%,rgba(79,76,243,0.07) 100%);border-radius:var(--radius);margin-bottom:12px;box-shadow:0px 2px 10px -2px rgba(192,132,252,0.18)}
+.scenario-rec-section{padding:20px 20px 18px}
+.scenario-rec-eyebrow{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;background:linear-gradient(90deg,#F472B6 0%,#C084FC 50%,#4F4CF3 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;width:fit-content}
+.scenario-rec-body{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:16px}
+.scenario-rec-text{font-size:13.5px;line-height:22px;color:var(--text)}
+.scenario-tabs-section{border-top:1px solid var(--bd);padding:14px 20px 18px}
+.rec-spot-savings{display:inline-flex;align-items:center;padding:5px 12px;border-radius:var(--radius-full);background:var(--success-bg);color:var(--success-t);font-size:12px;font-weight:700;white-space:nowrap;border:1px solid var(--success-bd)}
+
+/* ══ Signal merged into header card ══════════════════════════════════ */
+.ld-signal-divider{margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
+.ld-signal-eyebrow{font-size:11px;font-weight:500;color:var(--text-3);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.ld-signal-eyebrow-left{display:flex;align-items:center;gap:6px}
+.ld-signal-eyebrow-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;font-size:11px;background:rgba(79,76,243,.1);color:var(--primary);flex-shrink:0}
+.ld-signal-eyebrow-icon.cong-icon{background:rgba(239,68,68,.1);color:var(--danger-t)}
+.ld-signal-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ld-signal-label{font-size:13px;font-weight:600;color:var(--primary);line-height:20px}
+.ld-signal-label.danger-sig{color:var(--danger-t)}
+.ld-signal-label.warn-sig{color:var(--warn-t)}
+.ld-transit-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:var(--radius-full);font-size:11px;font-weight:700;background:var(--success-bg);color:var(--success-t);border:1px solid var(--success-bd);flex-shrink:0}
+
+/* ══ Carrier detail toggle ═══════════════════════════════════════════ */
+.carrier-toggle-row{display:flex;align-items:center;padding:10px 0;cursor:pointer;-webkit-user-select:none;user-select:none;gap:8px;border-top:1px solid var(--bd);margin-top:4px}
+.carrier-toggle-arrow{font-size:9px;color:var(--text-3);transition:transform .18s;flex-shrink:0;display:inline-block}
+.carrier-toggle-arrow.open{transform:rotate(90deg)}
+.carrier-toggle-name{font-size:13px;font-weight:600;color:var(--text-2)}
+.carrier-toggle-summary{font-size:12px;color:var(--text-3);font-weight:400}
+
+/* ══ Simulator section prompt ════════════════════════════════════════ */
+.sim-prompt{font-size:12px;color:var(--text-3);margin-bottom:10px;margin-top:-4px;line-height:18px}
+.lane-ok-note{font-size:13px;color:var(--text-3);padding:14px 0;margin-bottom:12px;text-align:center;font-style:italic}
+
+/* ══ Info tooltip ════════════════════════════════════════════════════ */
+.info-tip{position:relative;display:inline-flex;align-items:center;cursor:help;color:var(--text-dis);font-size:11px;line-height:1;margin-left:4px;vertical-align:middle}
+.info-tip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:rgba(17,24,39,.92);color:#fff;padding:8px 11px;border-radius:8px;font-size:11px;font-weight:400;line-height:16px;white-space:normal;max-width:230px;width:max-content;z-index:999;opacity:0;pointer-events:none;transition:opacity .15s;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.info-tip:hover::after{opacity:1}
+
+/* ══ Congestion signal summary + "See trend" toggle ══════════════════ */
+.cong-summary-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:8px}
+.cong-inline-summary{font-size:11.5px;color:var(--text-3);line-height:18px;flex:1;min-width:0}
+.cong-inline-summary strong{color:var(--text-2);font-weight:600}
+.cong-inline-sep{margin:0 5px;opacity:.5}
+.cong-trend-btn{flex-shrink:0;background:none;border:none;font-family:var(--font);font-size:11px;font-weight:600;color:var(--primary);cursor:pointer;display:flex;align-items:center;gap:3px;padding:2px 0;white-space:nowrap;letter-spacing:.01em;line-height:18px}
+.cong-trend-btn:hover{color:var(--primary-hover);text-decoration:underline}
+
+/* ══ Congestion charts — inline expansion inside header card ════════ */
+.cong-chart-inline{margin-top:14px;padding-top:16px;border-top:1px solid var(--bd)}
+.cong-chart-section{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--bd)}
+.cong-chart-section:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+.cong-chart-title{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+.cong-chart-svg-wrap{width:100%}
+.cong-chart-svg-wrap svg{display:block;width:100%}
+.cong-chart-axis{display:flex;justify-content:space-between;margin-top:2px;padding-left:40px;padding-right:2px}
+.cong-chart-axis span{font-size:10px;color:var(--text-3)}
+.cong-chart-trend{font-size:10px;font-weight:600;color:var(--danger-t)}
+.cong-chart-legend{display:flex;gap:14px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.cong-chart-legend-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text-3)}
+.cong-chart-legend-swatch{width:18px;height:2px;border-radius:1px;flex-shrink:0}
+.cong-chart-legend-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════════════════ */
+const LANES = {
+  kh_de: {
+    name:"Cambodia → Germany", market:"Asia → Europe", adiMarket:"EUR",
+    totalTeu:711, mayTeu:395, junTeu:316,
+    p44P80:36.4, plannedP80:44, gap:-7.6,
+    exposedTeu:0, exposure:127545,
+    status:"action", statusLabel:"Action needed",
+    subtitle:"Evergreen FDR returned to Suez.",
+    actionStatus:"Shift reduces gap",
+    hubs:[], routingSigs:[
+      {label:"Evergreen FDR",note:"Returned to Suez routing — effective now",carrier:"Evergreen",type:"effective"}
+    ],
+    routeViz:{
+      type:'routing',
+      signal:'RED SEA ROUTING — EVERGREEN FDR/CEM',
+      humanSignal:'Evergreen resumed Suez routing',transitImpact:'↓ 8d faster',
+      effectiveDate:'Effective 2026-04-01',
+      description:'Suez routing resumed on FDR/CEM service. Source: schedule change detected. Transit impact: -8d.',
+      routes:[
+        {label:'CAPE (PREV)', ports:['Sihanoukville','Singapore','Colombo','Durban','Tanger Med','Rotterdam'], removed:['Durban','Tanger Med']},
+        {label:'SUEZ (NEW)',  ports:['Sihanoukville','Singapore','Colombo','Jeddah','Port Said','Rotterdam'], added:['Jeddah','Port Said']}
+      ]
+    },
+    threeScenarios:[
+      {label:'Current',   lt:36.4, vsSap:-7.6, cost:2124204, rec:"Lane is 7.6d early, driven by Evergreen's Suez return (Evergreen P80 now 28d — 16d ahead of your 44d plan). Shift 15–20% allocation from Evergreen to MSC (Cape) to reduce early-arrival D&D. Estimated savings: $128k."},
+      {label:'Plausible', lt:33.1, vsSap:-10.9,cost:2310000, rec:"MSC LION Suez return (announced Jun 2026) would further compress lead time. Pre-emptively reduce Evergreen allocation to under 5% and shift MSC volume to Maersk (Cape). Act before effective date."},
+      {label:'Unlikely',  lt:44.0, vsSap:0.0,  cost:1920000, rec:"If Evergreen reverts to Cape routing, gap returns to target. No reallocation needed. Hold current allocation and monitor routing announcements weekly."}
+    ],
+    carriers:[
+      {name:"Maersk Line",teu:537,alloc:75.5,p80:36,median:29.5,routing:"cape",freight:2150,congested:false,service:"AE-7/Condor"},
+      {name:"MSC",       teu:105,alloc:14.8,p80:44,median:36.1,routing:"cape",freight:2155,congested:false,service:"SHOGUN"},
+      {name:"Evergreen", teu:69, alloc:9.7, p80:28,median:23.0,routing:"suez",freight:1900,congested:false,routeFlag:true,service:"FDR/CEM"}
+    ],
+    scenarios:[
+      {name:"Hold current",  lt:36.4,vsSap:-7.6,cost:2124204,dist:{"DOE14+":51.4,"DOE7-14":28.7,"DOE1-7":11.2,"OnTime":1.0,"DOL1-7":5.6,"DOL7-14":1.8,"DOL14+":0.2}},
+      {name:"MSC → 25%",    lt:37.3,vsSap:-6.7,cost:2090994,dist:{"DOE14+":48.0,"DOE7-14":29.2,"DOE1-7":12.3,"OnTime":1.5,"DOL1-7":6.2,"DOL7-14":2.4,"DOL14+":0.4}},
+      {name:"MSC → 35%",    lt:38.2,vsSap:-5.8,cost:2063608,dist:{"DOE14+":44.2,"DOE7-14":29.9,"DOE1-7":14.4,"OnTime":1.6,"DOL1-7":6.8,"DOL7-14":2.1,"DOL14+":0.9}},
+      {name:"MSC → 45%",    lt:39.1,vsSap:-4.9,cost:2029239,dist:{"DOE14+":42.0,"DOE7-14":28.6,"DOE1-7":15.9,"OnTime":1.5,"DOL1-7":7.9,"DOL7-14":2.8,"DOL14+":1.2}},
+      {name:"MSC → 55%",    lt:40.0,vsSap:-4.0,cost:1996659,dist:{"DOE14+":36.6,"DOE7-14":30.1,"DOE1-7":17.2,"OnTime":1.7,"DOL1-7":9.3,"DOL7-14":3.5,"DOL14+":1.6}}
+    ]
+  },
+  kh_gb:{
+    name:"Cambodia → United Kingdom", market:"Asia → Europe", adiMarket:"EUR",
+    totalTeu:243, mayTeu:140, junTeu:103,
+    p44P80:42.0, plannedP80:36, gap:6.0,
+    exposedTeu:133, exposure:38876,
+    status:"action", statusLabel:"Action needed",
+    subtitle:"Le Havre congestion (RED, worsening) affecting MSC.",
+    actionStatus:"Shift recommended",
+    hubs:[{hub:"FRLEH",name:"Le Havre",status:"RED",trajectory:"WORSENING",dwell:12,baseline:7}],
+    routingSigs:[],
+    routeViz:{
+      type:'congestion', hub:'Le Havre', status:'RED',
+      signal:'PORT CONGESTION — LE HAVRE',
+      humanSignal:'Le Havre congestion at RED — MSC routes affected',
+      effectiveDate:'Updated 2026-04-28',
+      description:'Dwell 12d vs baseline 7d (+5d). MSC routes via Le Havre. Status: RED, worsening.',
+      routes:[
+        {label:'MSC ROUTE', ports:['Sihanoukville','Singapore','Port Klang','Le Havre','London Gateway'], congested:['Le Havre']}
+      ]
+    },
+    congestionChart:{
+      dwell:{title:'Le Havre — P80 container dwell',yLabel:'days',baseline:7,yellow:9,red:12,current:12,
+        history:[6.2,6.8,7.1,8.3,10.1,11.4,9.2,7.8,6.9,7.2,8.1,9.8,10.9,11.2,8.6,7.1,6.8,7.4,9.1,11.8,10.2,7.5,10.8,12.0],
+        forecast:[12.3,12.9],xLabels:['2024-03','2025-01','2026-03']},
+      vessels:{title:'Vessels at anchorage (60d)',typical:18,current:24,
+        history:[17,19,18,21,23,19,17,20,22,18,16,19,21,23,20,18,17,21,24,19,17,20,22,24,21,19,18,20,23,19,17,21,24,20,18,17,19,22,20,18,16,19,21,23,22,20,18,21,24,22,19,17,20,23,21,19,18,22,23,24],
+        forecast:[24,25],xLabels:['60d ago','today'],trendLabel:'↑ growing'}
+    },
+    threeScenarios:[
+      {label:'Current',  lt:42.0, vsSap:6.0, cost:586298, rec:"Shift MSC to 25% or below. Maersk routes via London Gateway, unaffected. Saves ~$39k vs holding."},
+      {label:'Worsens',  lt:43.1, vsSap:7.1, cost:597584, rec:"Shift MSC to 10% urgently. Every additional dwell day adds ~$900/TEU in demurrage. Worst case adds +$11k vs holds scenario."},
+      {label:'Resolves', lt:39.3, vsSap:3.3, cost:558456, rec:"Even if congestion clears, lane remains 3.3d above Planned P80. Recommend reviewing Planned P80 target — current target may be unrealistic."}
+    ],
+    carriers:[
+      {name:"Maersk Line",teu:110,alloc:45.3,p80:36,median:30,routing:"cape",freight:2200,congested:false,service:"AE-1/Shogun"},
+      {name:"MSC",        teu:133,alloc:54.7,p80:42,median:35,routing:"cape",freight:2275,congested:true,congestHub:"Le Havre",service:"LION"}
+    ],
+    congScenarios:[
+      {name:"Holds (12d dwell)",    lt:42.0,vsSap:6.0, cost:586298,rec:"Shift MSC to 25% or below. Maersk is clear at London Gateway. Saves ~$39k vs. holding."},
+      {name:"Worsens (14d dwell)",  lt:43.1,vsSap:7.1, cost:597584,rec:"Shift MSC to 10% urgently — every extra day of congestion adds demurrage. Worst case +$11k vs. holds scenario."},
+      {name:"Resolves (7d baseline)",lt:39.3,vsSap:3.3,cost:558456,rec:"Even if congestion clears, lane remains 3.3d above Planned P80. Recommend reviewing Planned P80 target."}
+    ]
+  },
+  ho_chi_minh_de:{
+    name:"Ho Chi Minh Region → Germany", market:"Asia → Europe", adiMarket:"EUR",
+    totalTeu:2784, mayTeu:0, junTeu:0,
+    p44P80:42.7, plannedP80:46, gap:-3.3,
+    exposedTeu:0, exposure:0,
+    status:"watch", statusLabel:"Watch",
+    subtitle:"MSC LION & CMA CGM FAL2 Suez returns announced.",
+    actionStatus:null,
+    hubs:[], routingSigs:[
+      {label:"MSC LION",     note:"Suez return announced — effective Jun 2026",carrier:"MSC",     type:"announced"},
+      {label:"CMA CGM FAL2", note:"Suez return announced — effective date TBC", carrier:"CMA CGM",type:"announced"}
+    ],
+    routeViz:{
+      type:'routing',
+      signal:'RED SEA ROUTING — MSC LION & CMA CGM FAL2',
+      humanSignal:'MSC LION & CMA CGM FAL2 Suez returns announced',
+      effectiveDate:'Announced — ETA Jun 2026',
+      description:'Two Suez returns announced. MSC LION effective Jun 2026, CMA CGM FAL2 date TBC. Combined impact if both switch: -8 to -12d.',
+      routes:[
+        {label:'CAPE (CURR)', ports:['Ho Chi Minh','Singapore','Port Klang','Tanger Med','Hamburg'], removed:[]},
+        {label:'SUEZ (ANN.)', ports:['Ho Chi Minh','Singapore','Port Klang','Jeddah','Port Said','Hamburg'], added:['Jeddah','Port Said']}
+      ]
+    },
+    threeScenarios:[
+      {label:'Current',   lt:42.7, vsSap:-3.3, cost:5510000, rec:"No immediate action. Gap within tolerance (-3.3d). Monitor MSC LION and CMA CGM FAL2 effective dates. Prepare reallocation plan before Jun 2026."},
+      {label:'Plausible', lt:36.0, vsSap:-10.0,cost:5800000, rec:"If both MSC and CMA CGM switch to Suez, reduce their combined allocation by 25%. Shift volume to Maersk or Evergreen (Cape). Act in May before effective dates."},
+      {label:'Unlikely',  lt:42.7, vsSap:-3.3, cost:5510000, rec:"If announcements are withdrawn, current Cape allocation remains valid. No action needed. Continue monitoring."}
+    ],
+    carriers:[
+      {name:"Maersk Line",teu:1417,alloc:50.9,p80:38,median:31.2,routing:"cape",freight:1980,congested:false,service:"AE-7/Condor"},
+      {name:"Evergreen",  teu:547, alloc:19.6,p80:49,median:40.2,routing:"cape",freight:1875,congested:false,service:"AEX"},
+      {name:"MSC",        teu:410, alloc:14.7,p80:48,median:39.4,routing:"cape",freight:1980,congested:false,routeFlag:true,service:"LION"},
+      {name:"CMA CGM",    teu:410, alloc:14.7,p80:45,median:36.9,routing:"cape",freight:1865,congested:false,routeFlag:true,service:"FAL2"}
+    ]
+  },
+  jakarta_de:{
+    name:"Jakarta Region → Germany", market:"Asia → Europe", adiMarket:"EUR",
+    totalTeu:987, mayTeu:0, junTeu:0,
+    p44P80:41.9, plannedP80:43, gap:-1.1,
+    exposedTeu:0, exposure:0,
+    status:"watch", statusLabel:"Watch",
+    subtitle:"MSC LION Suez return announced.",
+    actionStatus:null,
+    hubs:[], routingSigs:[
+      {label:"MSC LION",note:"Suez return announced — effective Jun 2026",carrier:"MSC",type:"announced"}
+    ],
+    routeViz:{
+      type:'routing',
+      signal:'RED SEA ROUTING — MSC LION',
+      humanSignal:'MSC LION Suez return announced — Jun 2026',
+      effectiveDate:'Announced — ETA Jun 2026',
+      description:'MSC LION Suez return announced. Effective Jun 2026. Expected transit impact: -8d if confirmed.',
+      routes:[
+        {label:'CAPE (CURR)', ports:['Jakarta','Singapore','Colombo','Tanger Med','Hamburg'], removed:[]},
+        {label:'SUEZ (ANN.)', ports:['Jakarta','Singapore','Colombo','Jeddah','Port Said','Hamburg'], added:['Jeddah','Port Said']}
+      ]
+    },
+    threeScenarios:[
+      {label:'Current',   lt:41.9, vsSap:-1.1, cost:1925000, rec:"Gap within tolerance. No action for current cycle. Prepare contingency for MSC LION effective date Jun 2026."},
+      {label:'Plausible', lt:36.5, vsSap:-6.5, cost:2100000, rec:"If MSC LION shifts to Suez, reduce MSC allocation from 14% to under 5%. Redistribute to Hapag Lloyd and Maersk (Cape). Act in May."},
+      {label:'Unlikely',  lt:41.9, vsSap:-1.1, cost:1925000, rec:"If MSC LION announcement is withdrawn, current allocation remains valid. Continue monitoring."}
+    ],
+    carriers:[
+      {name:"Maersk Line", teu:329,alloc:33.3,p80:35,median:28.7,routing:"cape",freight:1950,congested:false,service:"AE-7/Condor"},
+      {name:"Hapag Lloyd", teu:282,alloc:28.6,p80:41,median:33.6,routing:"cape",freight:1950,congested:false,service:"AL4"},
+      {name:"Evergreen",   teu:235,alloc:23.8,p80:47,median:38.5,routing:"cape",freight:1875,congested:false,service:"AEX"},
+      {name:"MSC",         teu:141,alloc:14.3,p80:51,median:41.8,routing:"cape",freight:2105,congested:false,routeFlag:true,service:"LION"}
+    ]
+  },
+  pk_it:{
+    name:"Pakistan → Italy", market:"South Asia → Europe", adiMarket:"EUR",
+    totalTeu:167, mayTeu:0, junTeu:0,
+    p44P80:49.5, plannedP80:48, gap:1.5,
+    exposedTeu:97, exposure:0,
+    status:"watch", statusLabel:"Watch",
+    subtitle:"Salalah congestion (YELLOW, worsening) affecting Hapag Lloyd.",
+    actionStatus:null,
+    hubs:[{hub:"OMSLL",name:"Salalah",status:"YELLOW",trajectory:"WORSENING",dwell:9,baseline:6.5}],
+    routingSigs:[],
+    routeViz:{
+      type:'congestion', hub:'Salalah', status:'YELLOW',
+      signal:'PORT CONGESTION — SALALAH',
+      humanSignal:'Salalah congestion at YELLOW — Hapag Lloyd route affected',
+      effectiveDate:'Updated 2026-04-28',
+      description:'Dwell 9d vs baseline 6.5d (+2.5d). Hapag Lloyd routes via Salalah. Status: YELLOW, worsening.',
+      routes:[
+        {label:'HAPAG ROUTE', ports:['Karachi','Salalah','Port Said','Genoa'], warnPort:['Salalah']}
+      ]
+    },
+    congestionChart:{
+      dwell:{title:'Salalah — P80 container dwell',yLabel:'days',baseline:6.5,yellow:8,red:11,current:9,
+        history:[6.0,6.3,6.8,7.2,8.1,7.5,6.4,6.2,6.5,7.0,8.3,7.8,6.6,6.3,6.8,7.4,8.6,8.1,7.2,6.5,6.9,7.8,8.5,9.0],
+        forecast:[9.2,9.6],xLabels:['2024-03','2025-01','2026-03']},
+      vessels:{title:'Vessels at anchorage (60d)',typical:10,current:14,
+        history:[9,11,10,12,13,11,10,11,13,10,9,11,12,13,11,10,9,11,13,11,10,9,11,12,13,12,10,9,11,13,12,11,10,9,11,12,14,13,11,10,9,11,13,12,11,10,9,11,13,12,11,10,9,11,13,12,11,10,13,14],
+        forecast:[14,15],xLabels:['60d ago','today'],trendLabel:'↑ growing'}
+    },
+    threeScenarios:[
+      {label:'Current',  lt:49.5, vsSap:1.5, cost:200400, rec:"Monitor closely. Salalah YELLOW and worsening. Shift 20% from Hapag Lloyd to Kuehne Nagel if dwell exceeds 10d."},
+      {label:'Worsens',  lt:51.0, vsSap:3.0, cost:218000, rec:"Shift Hapag Lloyd below 30% urgently. Route via alternatives avoiding Salalah. Estimated cost impact: +$18k/cycle."},
+      {label:'Resolves', lt:47.5, vsSap:-0.5,cost:185000, rec:"If Salalah resolves, lane returns within target. Hold current allocation."}
+    ],
+    carriers:[
+      {name:"Hapag Lloyd",  teu:97,alloc:58.1,p80:47,median:38.5,routing:"suez",freight:1200,congested:true,congestHub:"Salalah",service:"AE-1"},
+      {name:"Kuehne Nagel", teu:0, alloc:0,   p80:53,median:43.5,routing:"suez",freight:1550,congested:false,service:"—"}
+    ]
+  },
+  pk_us_ec:{
+    name:"Pakistan → US East Coast", market:"South Asia → North America", adiMarket:"NAM",
+    totalTeu:422, mayTeu:0, junTeu:0,
+    p44P80:47.9, plannedP80:46, gap:1.9,
+    exposedTeu:196, exposure:0,
+    status:"watch", statusLabel:"Watch",
+    subtitle:"Salalah congestion (YELLOW) affecting Maersk.",
+    actionStatus:null,
+    hubs:[{hub:"OMSLL",name:"Salalah",status:"YELLOW",trajectory:"WORSENING",dwell:9,baseline:6.5}],
+    routingSigs:[],
+    routeViz:{
+      type:'congestion', hub:'Salalah', status:'YELLOW',
+      signal:'PORT CONGESTION — SALALAH',
+      humanSignal:'Salalah congestion at YELLOW — Maersk route affected',
+      effectiveDate:'Updated 2026-04-28',
+      description:'Dwell 9d vs baseline 6.5d (+2.5d). Maersk routes via Salalah. Status: YELLOW, worsening.',
+      routes:[
+        {label:'MAERSK ROUTE', ports:['Karachi','Salalah','Suez Canal','New York'], warnPort:['Salalah']}
+      ]
+    },
+    congestionChart:{
+      dwell:{title:'Salalah — P80 container dwell',yLabel:'days',baseline:6.5,yellow:8,red:11,current:9,
+        history:[6.0,6.3,6.8,7.2,8.1,7.5,6.4,6.2,6.5,7.0,8.3,7.8,6.6,6.3,6.8,7.4,8.6,8.1,7.2,6.5,6.9,7.8,8.5,9.0],
+        forecast:[9.2,9.6],xLabels:['2024-03','2025-01','2026-03']},
+      vessels:{title:'Vessels at anchorage (60d)',typical:10,current:14,
+        history:[9,11,10,12,13,11,10,11,13,10,9,11,12,13,11,10,9,11,13,11,10,9,11,12,13,12,10,9,11,13,12,11,10,9,11,12,14,13,11,10,9,11,13,12,11,10,9,11,13,12,11,10,9,11,13,12,11,10,13,14],
+        forecast:[14,15],xLabels:['60d ago','today'],trendLabel:'↑ growing'}
+    },
+    threeScenarios:[
+      {label:'Current',  lt:47.9, vsSap:1.9, cost:1068000, rec:"Monitor. Salalah worsening. Shift 15% from Maersk to DSV if dwell exceeds 10d."},
+      {label:'Worsens',  lt:49.5, vsSap:3.5, cost:1140000, rec:"Reduce Maersk to 25%. Shift to DSV and MSC which avoid Salalah. Estimated excess cost if no action: +$72k."},
+      {label:'Resolves', lt:46.0, vsSap:0.0, cost:1010000, rec:"If Salalah resolves, lane returns to target. No action needed."}
+    ],
+    carriers:[
+      {name:"Maersk Line",teu:196,alloc:46.4,p80:47,median:38.5,routing:"suez",freight:2514,congested:true,congestHub:"Salalah",service:"TP-2/Condor"},
+      {name:"DSV",         teu:113,alloc:26.8,p80:44,median:36.1,routing:"suez",freight:2838,congested:false,service:"—"},
+      {name:"MSC",         teu:101,alloc:23.9,p80:49,median:40.2,routing:"suez",freight:2529,congested:false,service:"TIGER"},
+      {name:"CMA CGM",     teu:12, alloc:2.8, p80:50,median:41.0,routing:"suez",freight:2875,congested:false,service:"PENDA"}
+    ]
+  },
+  kh_us_ec:{
+    name:"Cambodia → US East Coast", market:"Asia → North America", adiMarket:"NAM",
+    totalTeu:174, mayTeu:0, junTeu:0,
+    p44P80:56.2, plannedP80:59, gap:-2.8,
+    exposedTeu:0, exposure:0,
+    status:"ok", statusLabel:"On track",
+    subtitle:null, actionStatus:null,
+    hubs:[], routingSigs:[],
+    carriers:[
+      {name:"MSC",        teu:129,alloc:74.1,p80:58,median:47,routing:"cape",freight:3200,congested:false,service:"PEARL"},
+      {name:"Maersk Line",teu:45, alloc:25.9,p80:51,median:42,routing:"cape",freight:3150,congested:false,service:"TP-3"}
+    ]
+  },
+  vn_de:{
+    name:"Vietnam → Germany", market:"Asia → Europe", adiMarket:"EUR",
+    totalTeu:1240, mayTeu:0, junTeu:0,
+    p44P80:38.2, plannedP80:42, gap:-3.8,
+    exposedTeu:0, exposure:0,
+    status:"ok", statusLabel:"On track",
+    subtitle:null, actionStatus:null,
+    hubs:[], routingSigs:[],
+    carriers:[
+      {name:"CMA CGM",    teu:620,alloc:50,p80:37,median:30,routing:"cape",freight:1780,congested:false,service:"FAL1"},
+      {name:"Hapag Lloyd",teu:372,alloc:30,p80:41,median:33,routing:"cape",freight:1820,congested:false,service:"AE-1"},
+      {name:"MSC",        teu:248,alloc:20,p80:42,median:35,routing:"cape",freight:1900,congested:false,service:"WANDA"}
+    ]
+  },
+  cn_de:{
+    name:"China → Germany", market:"Northeast Asia → Europe", adiMarket:"EUR",
+    totalTeu:3200, mayTeu:0, junTeu:0,
+    p44P80:29.8, plannedP80:33, gap:-3.2,
+    exposedTeu:0, exposure:0,
+    status:"ok", statusLabel:"On track",
+    subtitle:null, actionStatus:null,
+    hubs:[], routingSigs:[],
+    carriers:[
+      {name:"Maersk Line",teu:1280,alloc:40,p80:29,median:23,routing:"cape",freight:1650,congested:false,service:"AE-7/Condor"},
+      {name:"MSC",        teu:960, alloc:30,p80:31,median:25,routing:"cape",freight:1720,congested:false,service:"SHOGUN"},
+      {name:"Evergreen",  teu:640, alloc:20,p80:30,median:24,routing:"cape",freight:1580,congested:false,service:"AEX"},
+      {name:"CMA CGM",    teu:320, alloc:10,p80:32,median:26,routing:"cape",freight:1690,congested:false,service:"FAL1"}
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SMALL SHARED COMPONENTS
+═══════════════════════════════════════════════════════════════════════ */
+function Tag({type, label}){
+  return <span className={`tag ${type}`}>{label}</span>;
+}
+
+function GapBadge({gap}){
+  const cls = Math.abs(gap) > 7 ? "gap-danger" : Math.abs(gap) > 3 ? "gap-warn" : "";
+  return <span className={cls}>{gap > 0 ? "+" : ""}{gap.toFixed(1)}d</span>;
+}
+
+function SigDots({d}){
+  const hasDots = d.hubs.length > 0 || d.routingSigs.length > 0;
+  if(!hasDots) return <span className="sig-dots"><span className="sig-dot none" title="No active signals"/></span>;
+  return (
+    <span className="sig-dots">
+      {d.hubs.map((h,i)=>(
+        <span key={i} className={`sig-dot ${h.status==="RED"?"crit":"warn"}`}
+          title={`Port congestion — ${h.name} (${h.status})`}/>
+      ))}
+      {d.routingSigs.map((r,i)=>(
+        <span key={i} className="sig-dot route"
+          title={`Routing change — ${r.label} (${r.carrier}): ${r.note}`}/>
+      ))}
+    </span>
+  );
+}
+
+const DIST_SEG = [
+  {key:"DOE14+",  bg:"#E8EBFF",fg:"#2623A9",label:"14d+ early"},
+  {key:"DOE7-14", bg:"#BFC7FF",fg:"#2623A9",label:"7-14d early"},
+  {key:"DOE1-7",  bg:"#9BA4FF",fg:"#16147F",label:"1-7d early"},
+  {key:"OnTime",  bg:"#6E70FF",fg:"#fff",   label:"On time"},
+  {key:"DOL1-7",  bg:"#4F4CF3",fg:"#fff",   label:"1-7d late"},
+  {key:"DOL7-14", bg:"#3836D4",fg:"#fff",   label:"7-14d late"},
+  {key:"DOL14+",  bg:"#16147F",fg:"#fff",   label:"14d+ late"}
+];
+function DistBar({dist, showLabel}){
+  return (
+    <div>
+      <div className="dist-bar">
+        {DIST_SEG.map(seg=>{
+          const pct = dist[seg.key]||0;
+          if(!pct) return null;
+          return (
+            <div key={seg.key} style={{width:`${pct}%`,background:seg.bg,display:"flex",alignItems:"center",justifyContent:"center"}}
+              title={`${seg.label}: ${pct}%`}>
+              {pct > 8 && <span style={{fontSize:9,color:seg.fg,fontWeight:700}}>{Math.round(pct)}%</span>}
+            </div>
+          );
+        })}
+      </div>
+      {showLabel && <div style={{display:"flex",justifyContent:"space-between",fontSize:9,color:"var(--color-text-tertiary)",marginTop:3}}><span>← early</span><span>late →</span></div>}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════════════════════════ */
+const SIDEBAR_SVG = `<svg width="56" height="100%" viewBox="0 0 56 1080" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block">
+<g clip-path="url(#clip0_26239_41012)">
+<rect width="56" height="1080" fill="#0E0C6A"/>
+<g clip-path="url(#clip1_26239_41012)">
+<path d="M40.9897 39.168L42 37.04V26.944L40.9737 24.816L29.6197 16H26.1879L14.9943 24.832L14 26.944V37.072L15.0103 39.184L26.1879 47.984L29.6197 48L40.9897 39.168ZM15.732 25.728L26.9255 16.912C27.0404 16.8165 27.1705 16.7408 27.3104 16.688V27.12C27.1019 27.184 23.8786 29.712 23.0767 30.336L24.0229 31.088L27.3746 28.384H28.433L31.8328 31.088L32.7789 30.32C32.1856 29.872 28.7056 27.168 28.4811 27.104V16.688C28.6317 16.746 28.7723 16.827 28.8981 16.928L40.252 25.744L40.3001 25.792L31.8488 32.608L31.6403 32.768L28.433 35.344H27.3746L24.52 33.008L24.3918 32.912L21.2486 30.32L15.6838 25.776L15.732 25.728ZM26.9095 47.072L15.732 38.272C15.6585 38.2067 15.5889 38.1373 15.5235 38.064L21.3288 33.344L20.3826 32.576L15.1707 36.848V26.928C15.1683 26.9054 15.174 26.8828 15.1867 26.864C15.1867 26.864 17.7045 28.896 20.4307 31.104C21.6976 32.128 23.0126 33.184 24.1672 34.096C25.9152 35.504 27.2463 36.544 27.3265 36.576V47.296C27.175 47.2473 27.0337 47.1713 26.9095 47.072ZM28.4811 36.592C28.5773 36.56 30.2932 35.216 32.4261 33.52C33.6128 32.576 34.9439 31.52 36.1787 30.544C38.6804 28.56 40.8293 26.864 40.8293 26.864C40.8331 26.891 40.8384 26.9177 40.8454 26.944V36.848L35.5052 32.544L34.575 33.296L40.4765 38.048C40.4164 38.121 40.3522 38.1904 40.2841 38.256L28.9141 47.088C28.7935 47.1839 28.6581 47.2595 28.5132 47.312V36.592H28.4811Z" fill="white"/>
+</g>
+<path d="M8 86C8 81.582 11.582 78 16 78H40C44.418 78 48 81.582 48 86V106C48 110.418 44.418 114 40 114H16C11.582 114 8 110.418 8 106V86Z" fill="white" fill-opacity="0.08"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M33.4303 98.4701C33.4744 98.3582 33.6332 98.3582 33.6773 98.4701L34.4908 100.533C34.5043 100.567 34.531 100.594 34.565 100.608L36.6285 101.421C36.7402 101.466 36.7403 101.624 36.6285 101.668L34.565 102.482C34.5311 102.495 34.5043 102.522 34.4908 102.556L33.6773 104.62C33.6332 104.731 33.4745 104.731 33.4303 104.62L32.6168 102.556C32.6033 102.522 32.5757 102.495 32.5416 102.482L30.4791 101.668C30.3672 101.624 30.3672 101.465 30.4791 101.421L32.5416 100.608C32.5757 100.594 32.6033 100.567 32.6168 100.533L33.4303 98.4701ZM25.2076 90.0424C25.4283 89.4829 26.2203 89.4829 26.441 90.0424L27.8482 93.6098C27.9156 93.7804 28.0506 93.9154 28.2213 93.9828L31.7887 95.39C32.3481 95.6107 32.3481 96.4028 31.7887 96.6234L28.2213 98.0297C28.0505 98.0971 27.9156 98.2329 27.8482 98.4037L26.441 101.971C26.2201 102.53 25.4284 102.53 25.2076 101.971L23.8014 98.4037C23.734 98.2329 23.5981 98.0971 23.4273 98.0297L19.8609 96.6234C19.3014 96.4028 19.3014 95.6107 19.8609 95.39L23.4273 93.9828C23.5981 93.9154 23.734 93.7806 23.8014 93.6098L25.2076 90.0424ZM33.4303 87.3832C33.4744 87.2714 33.6332 87.2713 33.6773 87.3832L34.4908 89.4467C34.5043 89.4806 34.5311 89.5074 34.565 89.5209L36.6285 90.3344C36.7403 90.3785 36.7403 90.5373 36.6285 90.5815L34.565 91.3949C34.531 91.4084 34.5043 91.436 34.4908 91.4701L33.6773 93.5326C33.6332 93.6445 33.4744 93.6445 33.4303 93.5326L32.6168 91.4701C32.6033 91.436 32.5757 91.4084 32.5416 91.3949L30.4791 90.5815C30.3672 90.5373 30.3672 90.3785 30.4791 90.3344L32.5416 89.5209C32.5756 89.5075 32.6033 89.4807 32.6168 89.4467L33.4303 87.3832Z" fill="white" fill-opacity="1"/>
+<path d="M33.8333 140.167V141.833H30.5V140.167H33.8333ZM25.5 140.167V145.167H22.1667V140.167H25.5ZM33.8333 146.833V151.833H30.5V146.833H33.8333ZM25.5 150.167V151.833H22.1667V150.167H25.5ZM35.5 138.5H28.8333V143.5H35.5V138.5ZM27.1667 138.5H20.5V146.833H27.1667V138.5ZM35.5 145.167H28.8333V153.5H35.5V145.167ZM27.1667 148.5H20.5V153.5H27.1667V148.5Z" fill="white" fill-opacity="0.6"/>
+<path d="M31.8916 186.942C33.0333 187.717 33.8333 188.767 33.8333 190.167V192.667H37.1666V190.167C37.1666 188.35 34.1916 187.275 31.8916 186.942Z" fill="white" fill-opacity="0.6"/>
+<path d="M30.5 186C32.3416 186 33.8333 184.508 33.8333 182.667C33.8333 180.825 32.3416 179.333 30.5 179.333C30.1083 179.333 29.7416 179.417 29.3916 179.533C30.0833 180.392 30.5 181.483 30.5 182.667C30.5 183.85 30.0833 184.942 29.3916 185.8C29.7416 185.917 30.1083 186 30.5 186Z" fill="white" fill-opacity="0.6"/>
+<path d="M25.5 186C27.3416 186 28.8333 184.508 28.8333 182.667C28.8333 180.825 27.3416 179.333 25.5 179.333C23.6583 179.333 22.1666 180.825 22.1666 182.667C22.1666 184.508 23.6583 186 25.5 186ZM25.5 181C26.4166 181 27.1666 181.75 27.1666 182.667C27.1666 183.583 26.4166 184.333 25.5 184.333C24.5833 184.333 23.8333 183.583 23.8333 182.667C23.8333 181.75 24.5833 181 25.5 181Z" fill="white" fill-opacity="0.6"/>
+<path d="M25.5 186.833C23.275 186.833 18.8333 187.95 18.8333 190.167V192.667H32.1666V190.167C32.1666 187.95 27.725 186.833 25.5 186.833ZM30.5 191H20.5V190.175C20.6666 189.575 23.25 188.5 25.5 188.5C27.75 188.5 30.3333 189.575 30.5 190.167V191Z" fill="white" fill-opacity="0.6"/>
+<path d="M33.8333 228.65V221.833C33.8333 219.992 32.3417 218.5 30.5 218.5C28.6583 218.5 27.1667 219.992 27.1667 221.833V230.167C27.1667 231.083 26.4167 231.833 25.5 231.833C24.5833 231.833 23.8333 231.083 23.8333 230.167V223.35C24.8 223 25.5 222.083 25.5 221C25.5 219.617 24.3833 218.5 23 218.5C21.6167 218.5 20.5 219.617 20.5 221C20.5 222.083 21.2 223 22.1667 223.35V230.167C22.1667 232.008 23.6583 233.5 25.5 233.5C27.3417 233.5 28.8333 232.008 28.8333 230.167V221.833C28.8333 220.917 29.5833 220.167 30.5 220.167C31.4167 220.167 32.1667 220.917 32.1667 221.833V228.65C31.2 228.992 30.5 229.908 30.5 231C30.5 232.383 31.6167 233.5 33 233.5C34.3833 233.5 35.5 232.383 35.5 231C35.5 229.917 34.8 229 33.8333 228.65ZM23 221.833C22.5417 221.833 22.1667 221.458 22.1667 221C22.1667 220.542 22.5417 220.167 23 220.167C23.4583 220.167 23.8333 220.542 23.8333 221C23.8333 221.458 23.4583 221.833 23 221.833ZM33 231.833C32.5417 231.833 32.1667 231.458 32.1667 231C32.1667 230.542 32.5417 230.167 33 230.167C33.4583 230.167 33.8333 230.542 33.8333 231C33.8333 231.458 33.4583 231.833 33 231.833Z" fill="white" fill-opacity="0.6"/>
+<path d="M28 261.417C31.1583 261.417 33.975 263.192 35.35 266C33.975 268.808 31.1666 270.583 28 270.583C24.8333 270.583 22.025 268.808 20.65 266C22.025 263.192 24.8416 261.417 28 261.417ZM28 259.75C23.8333 259.75 20.275 262.342 18.8333 266C20.275 269.658 23.8333 272.25 28 272.25C32.1666 272.25 35.725 269.658 37.1666 266C35.725 262.342 32.1666 259.75 28 259.75ZM28 263.917C29.15 263.917 30.0833 264.85 30.0833 266C30.0833 267.15 29.15 268.083 28 268.083C26.85 268.083 25.9166 267.15 25.9166 266C25.9166 264.85 26.85 263.917 28 263.917ZM28 262.25C25.9333 262.25 24.25 263.933 24.25 266C24.25 268.067 25.9333 269.75 28 269.75C30.0666 269.75 31.75 268.067 31.75 266C31.75 263.933 30.0666 262.25 28 262.25Z" fill="white" fill-opacity="0.6"/>
+<path d="M28 297.667C23.4 297.667 19.6667 301.4 19.6667 306C19.6667 310.6 23.4 314.333 28 314.333C32.6 314.333 36.3334 310.6 36.3334 306C36.3334 301.4 32.6 297.667 28 297.667ZM34.6084 305.167H28.8334V299.392C31.8417 299.767 34.2334 302.158 34.6084 305.167ZM21.3334 306C21.3334 302.608 23.8834 299.8 27.1667 299.392V312.608C23.8834 312.2 21.3334 309.392 21.3334 306ZM28.8334 312.608V306.833H34.6084C34.2334 309.842 31.8417 312.233 28.8334 312.608Z" fill="white" fill-opacity="0.6"/>
+<path d="M25.5 350.167H23.8333V344.333H25.5V350.167ZM28.8333 350.167H27.1667V341.833H28.8333V350.167ZM32.1667 350.167H30.5V346.833H32.1667V350.167ZM33.8333 351.833H22.1667V340.167H33.8333V351.833ZM33.8333 338.5H22.1667C21.25 338.5 20.5 339.25 20.5 340.167V351.833C20.5 352.75 21.25 353.5 22.1667 353.5H33.8333C34.75 353.5 35.5 352.75 35.5 351.833V340.167C35.5 339.25 34.75 338.5 33.8333 338.5Z" fill="white" fill-opacity="0.6"/>
+<g clip-path="url(#clip2_26239_41012)">
+<path d="M35.5 381.833C34.1167 381.833 33 382.95 33 384.333C33 384.392 33 384.45 33.0083 384.508L31.3167 385.075C30.7833 384.067 29.8 383.333 28.6333 383.142V381.342C29.7 381.058 30.5 380.083 30.5 378.917C30.5 377.533 29.3833 376.417 28 376.417C26.6167 376.417 25.5 377.533 25.5 378.917C25.5 380.083 26.3 381.058 27.375 381.342V383.142C26.2083 383.333 25.225 384.067 24.6917 385.075L22.9917 384.508C23 384.45 23 384.392 23 384.333C23 382.95 21.8833 381.833 20.5 381.833C19.1167 381.833 18 382.95 18 384.333C18 385.717 19.1167 386.833 20.5 386.833C21.3833 386.833 22.15 386.375 22.6 385.692L24.2917 386.258C24.125 387.333 24.4333 388.475 25.2 389.333L24.025 390.808C23.7083 390.658 23.3667 390.583 23 390.583C21.6167 390.583 20.5 391.7 20.5 393.083C20.5 394.467 21.6167 395.583 23 395.583C24.3833 395.583 25.5 394.467 25.5 393.083C25.5 392.517 25.3167 392 25 391.583L26.175 390.108C27.3083 390.742 28.6917 390.733 29.8167 390.108L30.9917 391.583C30.6833 392 30.5 392.517 30.5 393.083C30.5 394.467 31.6167 395.583 33 395.583C34.3833 395.583 35.5 394.467 35.5 393.083C35.5 391.7 34.3833 390.583 33 390.583C32.6333 390.583 32.2917 390.658 31.975 390.8L30.8 389.325C31.575 388.458 31.875 387.325 31.7083 386.25L33.4 385.683C33.8417 386.367 34.6167 386.825 35.5 386.825C36.8833 386.825 38 385.708 38 384.325C38 382.942 36.8833 381.833 35.5 381.833ZM20.5 385.167C20.0417 385.167 19.6667 384.792 19.6667 384.333C19.6667 383.875 20.0417 383.5 20.5 383.5C20.9583 383.5 21.3333 383.875 21.3333 384.333C21.3333 384.792 20.9583 385.167 20.5 385.167ZM23 393.917C22.5417 393.917 22.1667 393.542 22.1667 393.083C22.1667 392.625 22.5417 392.25 23 392.25C23.4583 392.25 23.8333 392.625 23.8333 393.083C23.8333 393.542 23.4583 393.917 23 393.917ZM27.1667 378.917C27.1667 378.458 27.5417 378.083 28 378.083C28.4583 378.083 28.8333 378.458 28.8333 378.917C28.8333 379.375 28.4583 379.75 28 379.75C27.5417 379.75 27.1667 379.375 27.1667 378.917ZM28 388.917C26.85 388.917 25.9167 387.983 25.9167 386.833C25.9167 385.683 26.85 384.75 28 384.75C29.15 384.75 30.0833 385.683 30.0833 386.833C30.0833 387.983 29.15 388.917 28 388.917ZM33 392.25C33.4583 392.25 33.8333 392.625 33.8333 393.083C33.8333 393.542 33.4583 393.917 33 393.917C32.5417 393.917 32.1667 393.542 32.1667 393.083C32.1667 392.625 32.5417 392.25 33 392.25ZM35.5 385.167C35.0417 385.167 34.6667 384.792 34.6667 384.333C34.6667 383.875 35.0417 383.5 35.5 383.5C35.9583 383.5 36.3333 383.875 36.3333 384.333C36.3333 384.792 35.9583 385.167 35.5 385.167Z" fill="white" fill-opacity="0.6"/>
+</g>
+<path d="M28 417.667C23.4 417.667 19.6667 421.4 19.6667 426C19.6667 430.6 23.4 434.333 28 434.333C32.6 434.333 36.3334 430.6 36.3334 426C36.3334 421.4 32.6 417.667 28 417.667ZM21.3334 426C21.3334 425.492 21.4 424.992 21.5084 424.517L25.4917 428.5V429.333C25.4917 430.25 26.2417 431 27.1584 431V432.608C23.8834 432.192 21.3334 429.392 21.3334 426ZM32.9084 430.5C32.6917 429.825 32.075 429.333 31.325 429.333H30.4917V426.833C30.4917 426.375 30.1167 426 29.6584 426H24.6584V424.333H26.325C26.7834 424.333 27.1584 423.958 27.1584 423.5V421.833H28.825C29.7417 421.833 30.4917 421.083 30.4917 420.167V419.825C32.9334 420.808 34.6667 423.208 34.6667 426C34.6667 427.733 33.9917 429.317 32.9084 430.5Z" fill="white" fill-opacity="0.6"/>
+<path d="M35.5 458.5H20.5C19.5833 458.5 18.8333 459.25 18.8333 460.167V470.167C18.8333 471.083 19.5833 471.833 20.5 471.833H24.6666V473.5H31.3333V471.833H35.5C36.4166 471.833 37.1666 471.083 37.1666 470.167V460.167C37.1666 459.25 36.4166 458.5 35.5 458.5ZM35.5 470.167H20.5V460.167H35.5V470.167ZM33.8333 462.667H24.6666V464.333H33.8333V462.667ZM33.8333 466H24.6666V467.667H33.8333V466ZM23.8333 462.667H22.1666V464.333H23.8333V462.667ZM23.8333 466H22.1666V467.667H23.8333V466Z" fill="white" fill-opacity="0.6"/>
+<path d="M20.1702 504.639C20.1702 500.489 23.3368 497.805 26.8368 497.805C30.1702 497.805 33.2035 500.239 33.4785 504.055H35.4118C35.7868 504.055 35.9702 504.505 35.7035 504.764L32.9618 507.505C32.7952 507.672 32.5368 507.672 32.3702 507.505L29.6285 504.764C29.3702 504.505 29.5535 504.055 29.9202 504.055H31.8035C31.5452 501.339 29.4452 499.472 26.8368 499.472C24.0452 499.472 21.8368 501.614 21.8368 504.639C21.8368 506.589 23.4618 509.172 26.8368 512.255C27.3702 511.764 27.8618 511.289 28.3118 510.83C28.1702 510.547 28.0868 510.23 28.0868 509.897C28.0868 508.747 29.0202 507.814 30.1702 507.814C31.3202 507.814 32.2535 508.747 32.2535 509.897C32.2535 511.047 31.3202 511.972 30.1702 511.972C29.9702 511.972 29.7785 511.947 29.5952 511.889C28.9452 512.572 28.2035 513.272 27.3868 513.989C27.0702 514.264 26.5952 514.264 26.2785 513.989C22.2118 510.405 20.1702 507.289 20.1702 504.639Z" fill="white" fill-opacity="0.6"/>
+<path d="M21.3333 548.5C20.875 548.5 20.5 548.875 20.5 549.333V551.833C20.5 552.75 21.25 553.5 22.1667 553.5H24.6667C25.125 553.5 25.5 553.125 25.5 552.667C25.5 552.208 25.125 551.833 24.6667 551.833H23C22.5417 551.833 22.1667 551.458 22.1667 551V549.333C22.1667 548.875 21.7917 548.5 21.3333 548.5ZM22.1667 541C22.1667 540.542 22.5417 540.167 23 540.167H24.6667C25.125 540.167 25.5 539.792 25.5 539.333C25.5 538.875 25.125 538.5 24.6667 538.5H22.1667C21.25 538.5 20.5 539.25 20.5 540.167V542.667C20.5 543.125 20.875 543.5 21.3333 543.5C21.7917 543.5 22.1667 543.125 22.1667 542.667V541ZM33.8333 538.5H31.3333C30.875 538.5 30.5 538.875 30.5 539.333C30.5 539.792 30.875 540.167 31.3333 540.167H33C33.4583 540.167 33.8333 540.542 33.8333 541V542.667C33.8333 543.125 34.2083 543.5 34.6667 543.5C35.125 543.5 35.5 543.125 35.5 542.667V540.167C35.5 539.25 34.75 538.5 33.8333 538.5ZM33.8333 551C33.8333 551.458 33.4583 551.833 33 551.833H31.3333C30.875 551.833 30.5 552.208 30.5 552.667C30.5 553.125 30.875 553.5 31.3333 553.5H33.8333C34.75 553.5 35.5 552.75 35.5 551.833V549.333C35.5 548.875 35.125 548.5 34.6667 548.5C34.2083 548.5 33.8333 548.875 33.8333 549.333V551ZM28 543.5C26.6167 543.5 25.5 544.617 25.5 546C25.5 547.383 26.6167 548.5 28 548.5C29.3833 548.5 30.5 547.383 30.5 546C30.5 544.617 29.3833 543.5 28 543.5Z" fill="white" fill-opacity="0.6"/>
+<path d="M31.3333 586.833H28.8333C28.375 586.833 28 587.208 28 587.667V590.167C28 590.625 28.375 591 28.8333 591H31.3333C31.7917 591 32.1667 590.625 32.1667 590.167V587.667C32.1667 587.208 31.7917 586.833 31.3333 586.833ZM31.3333 578.5V579.333H24.6667V578.5C24.6667 578.042 24.2917 577.667 23.8333 577.667C23.375 577.667 23 578.042 23 578.5V579.333H22.1667C21.2417 579.333 20.5083 580.083 20.5083 581L20.5 592.667C20.5 593.583 21.2417 594.333 22.1667 594.333H33.8333C34.75 594.333 35.5 593.583 35.5 592.667V581C35.5 580.083 34.75 579.333 33.8333 579.333H33V578.5C33 578.042 32.625 577.667 32.1667 577.667C31.7083 577.667 31.3333 578.042 31.3333 578.5ZM33 592.667H23C22.5417 592.667 22.1667 592.292 22.1667 591.833V583.5H33.8333V591.833C33.8333 592.292 33.4583 592.667 33 592.667Z" fill="white" fill-opacity="0.6"/>
+<path d="M28 935.667C23.4 935.667 19.6667 939.4 19.6667 944C19.6667 948.6 23.4 952.333 28 952.333C32.6 952.333 36.3334 948.6 36.3334 944C36.3334 939.4 32.6 935.667 28 935.667ZM28 950.667C24.325 950.667 21.3334 947.675 21.3334 944C21.3334 940.325 24.325 937.333 28 937.333C31.675 937.333 34.6667 940.325 34.6667 944C34.6667 947.675 31.675 950.667 28 950.667ZM27.1667 947.333H28.8334V949H27.1667V947.333ZM28.5084 939.033C26.7917 938.783 25.275 939.842 24.8167 941.358C24.6667 941.842 25.0334 942.333 25.5417 942.333H25.7084C26.05 942.333 26.325 942.092 26.4417 941.775C26.7084 941.033 27.5 940.525 28.3584 940.708C29.15 940.875 29.7334 941.65 29.6667 942.458C29.5834 943.575 28.3167 943.817 27.625 944.858C27.625 944.867 27.6167 944.867 27.6167 944.875C27.6084 944.892 27.6 944.9 27.5917 944.917C27.5167 945.042 27.4417 945.183 27.3834 945.333C27.375 945.358 27.3584 945.375 27.35 945.4C27.3417 945.417 27.3417 945.433 27.3334 945.458C27.2334 945.742 27.1667 946.083 27.1667 946.5H28.8334C28.8334 946.15 28.925 945.858 29.0667 945.608C29.0834 945.583 29.0917 945.558 29.1084 945.533C29.175 945.417 29.2584 945.308 29.3417 945.208C29.35 945.2 29.3584 945.183 29.3667 945.175C29.45 945.075 29.5417 944.983 29.6417 944.892C30.4417 944.133 31.525 943.517 31.3 941.925C31.1 940.475 29.9584 939.25 28.5084 939.033Z" fill="white" fill-opacity="0.6"/>
+<path d="M34.1935 984.817C34.2268 984.55 34.2518 984.283 34.2518 984C34.2518 983.717 34.2268 983.45 34.1935 983.183L35.9518 981.808C36.1102 981.683 36.1518 981.458 36.0518 981.275L34.3852 978.392C34.3102 978.258 34.1685 978.183 34.0185 978.183C33.9685 978.183 33.9185 978.192 33.8768 978.208L31.8018 979.042C31.3685 978.708 30.9018 978.433 30.3935 978.225L30.0768 976.017C30.0518 975.817 29.8768 975.667 29.6685 975.667H26.3352C26.1268 975.667 25.9518 975.817 25.9268 976.017L25.6102 978.225C25.1018 978.433 24.6352 978.717 24.2018 979.042L22.1268 978.208C22.0768 978.192 22.0268 978.183 21.9768 978.183C21.8352 978.183 21.6935 978.258 21.6185 978.392L19.9518 981.275C19.8435 981.458 19.8935 981.683 20.0518 981.808L21.8102 983.183C21.7768 983.45 21.7518 983.725 21.7518 984C21.7518 984.275 21.7768 984.55 21.8102 984.817L20.0518 986.192C19.8935 986.317 19.8518 986.542 19.9518 986.725L21.6185 989.608C21.6935 989.742 21.8352 989.817 21.9852 989.817C22.0352 989.817 22.0852 989.808 22.1268 989.792L24.2018 988.958C24.6352 989.292 25.1018 989.567 25.6102 989.775L25.9268 991.983C25.9518 992.183 26.1268 992.333 26.3352 992.333H29.6685C29.8768 992.333 30.0518 992.183 30.0768 991.983L30.3935 989.775C30.9018 989.567 31.3685 989.283 31.8018 988.958L33.8768 989.792C33.9268 989.808 33.9768 989.817 34.0268 989.817C34.1685 989.817 34.3102 989.742 34.3852 989.608L36.0518 986.725C36.1518 986.542 36.1102 986.317 35.9518 986.192L34.1935 984.817ZM32.5435 983.392C32.5768 983.65 32.5852 983.825 32.5852 984C32.5852 984.175 32.5685 984.358 32.5435 984.608L32.4268 985.55L33.1685 986.133L34.0685 986.833L33.4852 987.842L32.4268 987.417L31.5602 987.067L30.8102 987.633C30.4518 987.9 30.1102 988.1 29.7685 988.242L28.8852 988.6L28.7518 989.542L28.5852 990.667H27.4185L27.1268 988.6L26.2435 988.242C25.8852 988.092 25.5518 987.9 25.2185 987.65L24.4602 987.067L23.5768 987.425L22.5185 987.85L21.9352 986.842L22.8352 986.142L23.5768 985.558L23.4602 984.617C23.4352 984.358 23.4185 984.167 23.4185 984C23.4185 983.833 23.4352 983.642 23.4602 983.392L23.5768 982.45L22.8352 981.867L21.9352 981.167L22.5185 980.158L23.5768 980.583L24.4435 980.933L25.1935 980.367C25.5518 980.1 25.8935 979.9 26.2352 979.758L27.1185 979.4L27.2518 978.458L27.4185 977.333H28.5768L28.8685 979.4L29.7518 979.758C30.1102 979.908 30.4435 980.1 30.7768 980.35L31.5352 980.933L32.4185 980.575L33.4768 980.15L34.0602 981.158L33.1685 981.867L32.4268 982.45L32.5435 983.392ZM28.0018 980.667C26.1602 980.667 24.6685 982.158 24.6685 984C24.6685 985.842 26.1602 987.333 28.0018 987.333C29.8435 987.333 31.3352 985.842 31.3352 984C31.3352 982.158 29.8435 980.667 28.0018 980.667ZM28.0018 985.667C27.0852 985.667 26.3352 984.917 26.3352 984C26.3352 983.083 27.0852 982.333 28.0018 982.333C28.9185 982.333 29.6685 983.083 29.6685 984C29.6685 984.917 28.9185 985.667 28.0018 985.667Z" fill="white" fill-opacity="0.6"/>
+<mask id="path-32-inside-1_26239_41012" fill="white">
+<path d="M0 1016H56V1080H0V1016Z"/>
+</mask>
+<path d="M0 1016V1017H56V1016V1015H0V1016Z" fill="white" fill-opacity="0.1" mask="url(#path-32-inside-1_26239_41012)"/>
+<circle cx="28" cy="1048" r="18" fill="white" fill-opacity="0.15"/>
+<path d="M18.8172 1044.36V1042.82H26.9408V1044.36H23.7938V1053H21.9643V1044.36H18.8172ZM36.7341 1042.82V1053H35.0934L30.2959 1046.06H30.2113V1053H28.3669V1042.82H30.0174L34.8101 1049.76H34.8995V1042.82H36.7341Z" fill="white" fill-opacity="0.9"/>
+</g>
+<defs>
+<clipPath id="clip0_26239_41012">
+<rect width="56" height="1080" fill="white"/>
+</clipPath>
+<clipPath id="clip1_26239_41012">
+<rect width="28" height="32" fill="white" transform="translate(14 16)"/>
+</clipPath>
+<clipPath id="clip2_26239_41012">
+<rect width="20" height="20" fill="white" transform="translate(18 376)"/>
+</clipPath>
+</defs>
+</svg>`;
+
+function Sidebar(){
+  return <aside className="sidebar" dangerouslySetInnerHTML={{__html:SIDEBAR_SVG}}/>;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   NEW COMPONENTS: DisruptionSignal, ScenarioTabs, MultiCarrierSimulator
+═══════════════════════════════════════════════════════════════════════ */
+const CARRIER_COLORS = ['#4F4CF3','#3836D4','#9BA4FF','#6E70FF','#BFC7FF','#16147F'];
+
+function DisruptionSignal({d}){
+  if(!d.routeViz) return null;
+  const v = d.routeViz;
+  const isRouting = v.type==='routing';
+  const sigCls = isRouting ? '' : v.status==='RED' ? 'danger-sig' : 'warn-sig';
+  return (
+    <div className={`ds-card ${sigCls}`}>
+      <div className="ds-top">
+        <span className={`ds-type ${sigCls}`}>{v.signal}</span>
+        <span className="ds-date">{v.effectiveDate}</span>
+      </div>
+      <div className="ds-desc">{v.description}</div>
+      <div className="ds-routes">
+        {v.routes.map((route,i)=>(
+          <div key={i} className="ds-route-row">
+            <span className="ds-route-label">{route.label}</span>
+            <div className="ds-route-ports">
+              {route.ports.map((port,j)=>{
+                const isNew     = route.added     && route.added.includes(port);
+                const isRemoved = route.removed   && route.removed.includes(port);
+                const isCong    = route.congested && route.congested.includes(port);
+                const isWarn    = route.warnPort  && route.warnPort.includes(port);
+                const cls = isNew?'new-port':isRemoved?'removed-port':isCong?'congested-port':isWarn?'warn-port':'';
+                return (
+                  <React.Fragment key={j}>
+                    {j>0&&<span className="ds-arr">→</span>}
+                    <span className={`ds-port ${cls}`}>{port}</span>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MiniLineChart({history, forecast=[], baseline, thresholds=[], viewH=90, color='#4f4cf3', fillColor='rgba(79,76,243,0.08)', unit=''}){
+  /* ResizeObserver → measure actual pixel width → viewBox matches exactly → scale=1:1 → no text distortion */
+  const wrapRef = React.useRef(null);
+  const [VW, setVW] = React.useState(400);
+  React.useEffect(()=>{
+    if(!wrapRef.current) return;
+    setVW(wrapRef.current.offsetWidth || 400);
+    const ro = new ResizeObserver(entries=>{
+      const w = entries[0].contentRect.width;
+      if(w > 20) setVW(Math.round(w));
+    });
+    ro.observe(wrapRef.current);
+    return ()=>ro.disconnect();
+  },[]);
+
+  const VH = viewH;
+  /* layout constants in real px — renders 1:1 because viewBox=container */
+  const LP=38, RP=10, TP=20, BP=6;
+  const cW=VW-LP-RP, cH=VH-TP-BP;
+  const chartBottom=TP+cH;
+  const totalPts=history.length+forecast.length;
+
+  const allVals=[...history,...forecast,...(baseline!=null?[baseline]:[]),...thresholds.map(t=>t.value)];
+  const rawMin=Math.min(...allVals), rawMax=Math.max(...allVals);
+  const pad=Math.max((rawMax-rawMin)*0.18,0.8);
+  const minV=rawMin-pad*0.15, maxV=rawMax+pad*0.55;
+
+  const xS=i=>LP+(i/Math.max(totalPts-1,1))*cW;
+  const yS=v=>TP+cH-((v-minV)/(maxV-minV))*cH;
+
+  const forecastStartIdx=history.length-1;
+  const forecastX=xS(forecastStartIdx);
+
+  /* paths */
+  const histPts=history.map((v,i)=>[xS(i),yS(v)]);
+  const histLine=histPts.map((p,i)=>`${i===0?'M':'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const histArea=histLine+` L${histPts.at(-1)[0].toFixed(1)},${chartBottom} L${LP},${chartBottom} Z`;
+
+  const fPts=forecast.length>0?[history[forecastStartIdx],...forecast].map((v,i)=>[xS(forecastStartIdx+i),yS(v)]):[];
+  const fLine=fPts.length>0?fPts.map((p,i)=>`${i===0?'M':'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '):null;
+  const fArea=fLine?fLine+` L${fPts.at(-1)[0].toFixed(1)},${chartBottom} L${forecastX.toFixed(1)},${chartBottom} Z`:null;
+
+  const curX=xS(forecastStartIdx), curY=yS(history[forecastStartIdx]);
+  const curVal=history[forecastStartIdx];
+  /* keep label inside chart — anchor right if dot is near right edge */
+  const lblAnchor=curX>VW-LP-30?'end':'middle';
+  const lblDx=lblAnchor==='end'?-2:0;
+
+  /* grid lines */
+  const gridLines=[
+    ...(baseline!=null?[{v:baseline,color:'#d1d5db',w:400,dash:'4,3',lbl:`${baseline}${unit}`}]:[]),
+    ...thresholds.map(t=>({v:t.value,color:t.color,w:600,dash:'4,3',lbl:`${t.value}${unit}`}))
+  ].sort((a,b)=>a.v-b.v);
+
+  return (
+    <div ref={wrapRef} style={{width:'100%'}}>
+      <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="none"
+           style={{display:'block',width:'100%',height:VH}}>
+
+        {/* Grid lines + Y-axis labels */}
+        {gridLines.map((g,i)=>(
+          <g key={i}>
+            <line x1={LP} y1={yS(g.v).toFixed(1)} x2={VW-RP} y2={yS(g.v).toFixed(1)}
+              stroke={g.color} strokeWidth={0.75} strokeDasharray={g.dash} opacity={0.65}/>
+            <text x={LP-5} y={yS(g.v)+3.5} textAnchor="end" fontSize={9}
+              fill={g.color} fontFamily="Inter,sans-serif" fontWeight={g.w}>{g.lbl}</text>
+          </g>
+        ))}
+
+        {/* Area — history */}
+        <path d={histArea} fill={fillColor} opacity={0.9}/>
+        {/* Area — forecast (lighter) */}
+        {fArea&&<path d={fArea} fill={fillColor} opacity={0.35}/>}
+
+        {/* Forecast zone: white wash + divider line */}
+        {fLine&&<rect x={forecastX} y={TP} width={VW-RP-forecastX} height={cH} fill="rgba(255,255,255,0.3)"/>}
+        {fLine&&<line x1={forecastX} y1={TP} x2={forecastX} y2={chartBottom}
+          stroke="#d1d5db" strokeWidth={0.75} strokeDasharray="3,2"/>}
+
+        {/* History line */}
+        <path d={histLine} fill="none" stroke={color} strokeWidth={1.75}
+          strokeLinejoin="round" strokeLinecap="round"/>
+        {/* Forecast line — dashed */}
+        {fLine&&<path d={fLine} fill="none" stroke={color} strokeWidth={1.75}
+          strokeLinejoin="round" strokeLinecap="round" strokeDasharray="5,3" opacity={0.55}/>}
+
+        {/* Current-value dot */}
+        <circle cx={curX.toFixed(1)} cy={curY.toFixed(1)} r={3.5}
+          fill={color} stroke="white" strokeWidth={1.5}/>
+        {/* Current-value label — always inside the chart */}
+        <text x={(curX+lblDx).toFixed(1)} y={(curY-9).toFixed(1)}
+          textAnchor={lblAnchor} fontSize={9} fill={color}
+          fontFamily="Inter,sans-serif" fontWeight="700">{curVal}{unit}</text>
+      </svg>
+    </div>
+  );
+}
+
+function CongestionCharts({d}){
+  if(!d.congestionChart) return null;
+  const {dwell, vessels} = d.congestionChart;
+  const red    = '#b91c1c';
+  const amber  = '#92400e';
+  const indigo = '#4f4cf3';
+  const indigoFill = 'rgba(79,76,243,0.07)';
+  const redFill    = 'rgba(185,28,28,0.07)';
+  return (
+    <div className="cong-chart-inline">
+
+      {/* ── Container dwell chart ── */}
+      <div className="cong-chart-section">
+        <div className="cong-chart-title">{dwell.title}</div>
+        <div className="cong-chart-legend">
+          <div className="cong-chart-legend-item">
+            <div className="cong-chart-legend-dot" style={{background:indigo}}/>
+            <span>P80 dwell (days)</span>
+          </div>
+          <div className="cong-chart-legend-item">
+            <div className="cong-chart-legend-swatch" style={{background:'#d1d5db',backgroundImage:'repeating-linear-gradient(90deg,#9ca3af 0,#9ca3af 4px,transparent 4px,transparent 7px)'}}/>
+            <span>Baseline {dwell.baseline}d</span>
+          </div>
+          {dwell.yellow!=null&&(
+            <div className="cong-chart-legend-item">
+              <div className="cong-chart-legend-swatch" style={{background:amber,backgroundImage:`repeating-linear-gradient(90deg,${amber} 0,${amber} 4px,transparent 4px,transparent 7px)`}}/>
+              <span style={{color:amber,fontWeight:600}}>YELLOW {dwell.yellow}d</span>
+            </div>
+          )}
+          {dwell.red!=null&&(
+            <div className="cong-chart-legend-item">
+              <div className="cong-chart-legend-swatch" style={{background:red,backgroundImage:`repeating-linear-gradient(90deg,${red} 0,${red} 4px,transparent 4px,transparent 7px)`}}/>
+              <span style={{color:red,fontWeight:600}}>RED {dwell.red}d</span>
+            </div>
+          )}
+        </div>
+        <div className="cong-chart-svg-wrap">
+          <MiniLineChart
+            history={dwell.history} forecast={dwell.forecast}
+            baseline={dwell.baseline}
+            thresholds={[
+              ...(dwell.yellow!=null?[{value:dwell.yellow,color:amber}]:[]),
+              ...(dwell.red!=null   ?[{value:dwell.red,   color:red}]:[]),
+            ]}
+            viewH={90} color={indigo} fillColor={indigoFill} unit="d"
+          />
+        </div>
+        <div className="cong-chart-axis">
+          {dwell.xLabels.map((l,i)=><span key={i}>{l}</span>)}
+          <span style={{color:'var(--text-dis)',fontStyle:'italic'}}>+2w</span>
+        </div>
+      </div>
+
+      {/* ── Vessel queue chart ── */}
+      <div className="cong-chart-section">
+        <div className="cong-chart-title">{vessels.title}</div>
+        <div className="cong-chart-legend">
+          <div className="cong-chart-legend-item">
+            <div className="cong-chart-legend-dot" style={{background:red}}/>
+            <span>Vessels at anchorage</span>
+          </div>
+          <div className="cong-chart-legend-item">
+            <div className="cong-chart-legend-swatch" style={{background:'#9ca3af',backgroundImage:'repeating-linear-gradient(90deg,#9ca3af 0,#9ca3af 4px,transparent 4px,transparent 7px)'}}/>
+            <span>Typical {vessels.typical}</span>
+          </div>
+        </div>
+        <div className="cong-chart-svg-wrap">
+          <MiniLineChart
+            history={vessels.history} forecast={vessels.forecast}
+            thresholds={[{value:vessels.typical,color:'#9ca3af'}]}
+            viewH={90} color={red} fillColor={redFill} unit=""
+          />
+        </div>
+        <div className="cong-chart-axis">
+          {vessels.xLabels.map((l,i)=><span key={i}>{l}</span>)}
+          {vessels.trendLabel&&<span className="cong-chart-trend">{vessels.trendLabel}</span>}
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
+function ScenarioTabs({d}){
+  const [idx,setIdx] = React.useState(0);
+  if(!d.threeScenarios) return null;
+  const scn = d.threeScenarios[idx];
+  const gapColor = scn.vsSap < -5 ? 'var(--danger-t)' : scn.vsSap < 0 ? 'var(--warn-t)' : scn.vsSap > 5 ? 'var(--danger-t)' : scn.vsSap > 2 ? 'var(--warn-t)' : 'var(--success-t)';
+
+  return (
+    <div>
+      <div className="s3-tabs">
+        {d.threeScenarios.map((s,i)=>(
+          <button key={i} className={`s3-tab ${idx===i?'active':''}`} onClick={()=>setIdx(i)}>{s.label}</button>
+        ))}
+      </div>
+      <div className="s3-panel">
+        <div className="s3-hdr">
+          <div className="s3-metric">
+            <span className="s3-metric-val">{scn.lt}d</span>
+            <span className="s3-metric-label">P80</span>
+          </div>
+          <div className="s3-metric">
+            <span className={`s3-metric-val ${gapColor===`var(--danger-t)`?'danger':gapColor===`var(--warn-t)`?'warn':'success'}`}>{scn.vsSap>0?'+':''}{scn.vsSap}d</span>
+            <span className="s3-metric-label">vs Plan</span>
+          </div>
+          <div className="s3-metric">
+            <span className="s3-metric-val">${(scn.cost/1000).toFixed(0)}k</span>
+            <span className="s3-metric-label">Total cost</span>
+          </div>
+        </div>
+        {idx > 0 && (
+          <div className="s3-rec">
+            <div className="s3-rec-label">Scenario outlook</div>
+            <div className="s3-rec-text">{scn.rec}</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MultiCarrierSimulator({d}){
+  const initAllocs = React.useMemo(()=>d.carriers.reduce((acc,c)=>({...acc,[c.name]:c.alloc}),{}), [d]);
+  const [allocs,setAllocs] = React.useState(initAllocs);
+  const [copied, setCopied] = React.useState(false);
+  React.useEffect(()=>{ setAllocs(initAllocs); },[d]);
+
+  function handleChange(name,newVal){
+    const others = d.carriers.filter(c=>c.name!==name);
+    const remaining = 100 - newVal;
+    const otherSum = others.reduce((s,c)=>s+(allocs[c.name]||0),0);
+    const next = {[name]:newVal};
+    if(otherSum>0){
+      others.forEach(c=>{ next[c.name]=Math.round((allocs[c.name]/otherSum)*remaining*10)/10; });
+    } else {
+      const share = remaining/others.length;
+      others.forEach(c=>{ next[c.name]=Math.round(share*10)/10; });
+    }
+    setAllocs(next);
+  }
+
+  function handleCopy(){
+    const lines = d.carriers.map(c=>`${c.name}: ${(allocs[c.name]||0).toFixed(1)}%`).join('\n');
+    navigator.clipboard.writeText(lines).then(()=>{ setCopied(true); setTimeout(()=>setCopied(false),2000); }).catch(()=>{});
+  }
+
+  const wP80       = d.carriers.reduce((s,c)=>s+(allocs[c.name]||0)/100*c.p80,0);
+  const wCost      = d.carriers.reduce((s,c)=>s+(allocs[c.name]||0)/100*(c.freight||0),0);
+  const vsPlan     = (wP80-d.plannedP80).toFixed(1);
+  const vsPlanNum  = parseFloat(vsPlan);
+  const p80Cls     = vsPlanNum < -4 ? 'danger' : vsPlanNum > 4 ? 'warn' : '';
+  // Cost rows
+  const landedCost  = wCost > 0 ? Math.round(wCost) : Math.round(1150 + wP80 * 7);
+  const earlyDays   = Math.max(0, d.plannedP80 - wP80);
+  const dndCost     = Math.round(earlyDays * 44);
+  const storageCost = Math.round(earlyDays * 27);
+  const totalCost   = landedCost + dndCost + storageCost;
+
+  return (
+    <div className="mcs-card">
+      <div className="mcs-body">
+        <div className="mcs-sliders">
+          <div className="mcs-sliders-label">Carrier Allocation</div>
+          {d.carriers.map((c,i)=>{
+            const color = CARRIER_COLORS[i%CARRIER_COLORS.length];
+            const pct = Math.round(allocs[c.name]||0);
+            return (
+              <div key={i} className="mcs-carrier-row">
+                <div className="mcs-carrier-top">
+                  <div className="mcs-carrier-info">
+                    <div className="mcs-dot" style={{background:color}}/>
+                    <span className="mcs-cname">{c.name}</span>
+                    <span className="mcs-csub">{c.routing==='suez'?'Suez':'Cape'} · {c.p80}d P80</span>
+                  </div>
+                  <span className="mcs-cpct">{pct}%</span>
+                </div>
+                <input type="range" className="mcs-range" min="0" max="100" step="1"
+                  value={pct}
+                  onChange={e=>handleChange(c.name,Number(e.target.value))}
+                  style={{background:`linear-gradient(to right,${color} ${pct}%,var(--color-bg-tertiary) ${pct}%)`}}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <div className="mcs-estimate">
+          <div className="mcs-est-label">✦ Live estimate</div>
+          <div className="mcs-est-row">
+            <span className="mcs-est-key">P80</span>
+            <div className="mcs-est-right">
+              <span className={`mcs-est-val ${p80Cls}`}>{wP80.toFixed(1)}d</span>
+              <span className="mcs-est-sub">vs Plan: {vsPlanNum>0?'+':''}{vsPlan}d</span>
+            </div>
+          </div>
+          <div className="mcs-est-row">
+            <span className="mcs-est-key">Landed cost</span>
+            <span className="mcs-est-val">${landedCost.toLocaleString()}</span>
+          </div>
+          <div className="mcs-est-row">
+            <span className="mcs-est-key">Est. D&amp;D cost</span>
+            <span className={`mcs-est-val ${dndCost>0?'danger':''}`}>${dndCost.toLocaleString()}</span>
+          </div>
+          <div className="mcs-est-row">
+            <span className="mcs-est-key">Est. storage cost</span>
+            <span className={`mcs-est-val ${storageCost>0?'warn':''}`}>${storageCost.toLocaleString()}</span>
+          </div>
+          <div className="mcs-est-row" style={{borderTop:'1px solid var(--bd)',marginTop:6,paddingTop:10}}>
+            <span className="mcs-est-key" style={{fontWeight:600,color:'var(--text-2)'}}>Total/container</span>
+            <span className="mcs-est-val">${totalCost.toLocaleString()}</span>
+          </div>
+          <button className="mcs-reset" onClick={()=>setAllocs(initAllocs)}>Reset to default</button>
+          <button className={`mcs-copy${copied?' copied':''}`} onClick={handleCopy}>
+            {copied?'✓ Copied':'Copy allocation'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LANE DETAIL (redesigned)
+═══════════════════════════════════════════════════════════════════════ */
+function LaneDetail({slug, splitMode}){
+  const d = LANES[slug];
+  if(!d) return <div style={{padding:40,color:"var(--text-3)"}}>Lane not found.</div>;
+  const [showCarriers, setShowCarriers] = React.useState(d.carriers.length <= 2);
+  const [showCharts,   setShowCharts]   = React.useState(false);
+  React.useEffect(()=>{ setShowCarriers(d.carriers.length <= 2); setShowCharts(false); }, [slug]);
+
+  // Gap color tied to lane status, not direction
+  const gapNumCls = d.status==='action'?'danger':d.status==='watch'?'warn':'ok';
+
+  // Human-readable signal label + severity class
+  let humanSignal = null, sigCls = '';
+  if(d.routeViz){
+    const v = d.routeViz;
+    humanSignal = v.humanSignal || v.signal;
+    if(v.type==='congestion'){
+      sigCls = v.status==='RED' ? 'danger-sig' : 'warn-sig';
+    }
+  }
+
+  return (
+    <div>
+      {/* ── 1+2+3. Merged top card ── */}
+      <div className="detail-merged-card">
+      <div className="ld-header">
+        <div className="ld-top">
+          <div className="ld-title">{d.name}</div>
+          <Tag type={d.status} label={d.statusLabel}/>
+        </div>
+        <div className="ld-meta">
+          {d.market} · {d.totalTeu.toLocaleString()} TEU
+        </div>
+        <div className="ld-problem">
+          <div className="ld-problem-left">
+            <div className="ld-problem-statement">
+              <span className={`ld-problem-num ${gapNumCls}`}>{Math.abs(d.gap).toFixed(1)}d</span>
+              <span className="ld-problem-verb">{d.gap<0?"ahead of plan":"behind plan"}</span>
+            </div>
+            <div className="ld-problem-context">
+              {d.gap<0
+                ?"Early arrival — D&D & storage risk"
+                :"Late arrival — SLA & lateness risk"
+              }
+              {d.mayTeu+d.junTeu>0&&` · ${d.mayTeu+d.junTeu} TEU sailing May–Jun`}
+            </div>
+          </div>
+          <div className="ld-problem-right">
+            <div className="ld-compare-row">
+              <span className="ld-compare-label">
+                Forecast P80
+                <span className="info-tip" data-tip="p44 live vessel tracking estimate. Carrier-announced routing changes may not yet be reflected.">ⓘ</span>
+              </span>
+              <span className="ld-compare-val">{d.p44P80}d</span>
+            </div>
+            <div className="ld-compare-sep">vs</div>
+            <div className="ld-compare-row">
+              <span className="ld-compare-label">Planned P80</span>
+              <span className="ld-compare-val">{d.plannedP80}d</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Signal section — merged inside header card */}
+        {d.routeViz&&(
+          <div className="ld-signal-divider">
+            <div className="ld-signal-eyebrow">
+              <span className="ld-signal-eyebrow-left">
+                <span className={`ld-signal-eyebrow-icon${d.routeViz.type==='congestion'?' cong-icon':''}`}>
+                  {d.routeViz.type==='routing' ? '⇄' : '⚠'}
+                </span>
+                <span>{d.routeViz.type==='routing'?'Routing change detected':'Port congestion'}</span>
+              </span>
+              <span>{d.routeViz.effectiveDate}</span>
+            </div>
+            <div className="ld-signal-title-row">
+              <span className={`ld-signal-label ${sigCls}`}>{humanSignal}</span>
+            </div>
+
+            {/* Routing lanes — port chip chain */}
+            {d.routeViz.type !== 'congestion' && (
+              <div className="ds-routes">
+                {d.routeViz.routes.map((route,i)=>{
+                  const lbl = route.label||'';
+                  const rtype = lbl.includes('NEW')?'new':lbl.includes('ANN')?'ann':lbl.includes('CURR')?'curr':'prev';
+                  return (
+                  <div key={i} className={`ds-route-row is-${rtype}`}>
+                    <span className={`ds-route-label lbl-${rtype}`}>{route.label}</span>
+                    <div className="ds-route-ports">
+                      {route.ports.map((port,j)=>{
+                        const isNew     = route.added     && route.added.includes(port);
+                        const isRemoved = route.removed   && route.removed.includes(port);
+                        const isCong    = route.congested && route.congested.includes(port);
+                        const isWarn    = route.warnPort  && route.warnPort.includes(port);
+                        const cls = isNew?'new-port':isRemoved?'removed-port':isCong?'congested-port':isWarn?'warn-port':'';
+                        return (
+                          <React.Fragment key={j}>
+                            {j>0&&<span className="ds-arr">→</span>}
+                            <span className={`ds-port ${cls}`}>{port}</span>
+                          </React.Fragment>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Congestion lanes — inline metrics summary + See trend toggle */}
+            {d.routeViz.type==='congestion' && d.congestionChart && (()=>{
+              const cc = d.congestionChart;
+              const dwellCur  = cc.dwell.current;
+              const dwellBase = cc.dwell.baseline;
+              const overshoot = (dwellCur - dwellBase).toFixed(1);
+              const vCur  = cc.vessels.current;
+              const vTyp  = cc.vessels.typical;
+              const growing = cc.vessels.trendLabel ? ' · ' + cc.vessels.trendLabel.toLowerCase() : '';
+              return (
+                <div className="cong-summary-row">
+                  <div className="cong-inline-summary">
+                    P80 dwell: <strong>{dwellCur}d</strong> (baseline {dwellBase}d · <strong style={{color:'var(--danger-t)'}}>+{overshoot}d overshoot</strong>)
+                    <span className="cong-inline-sep">·</span>
+                    Vessel queue: <strong>{vCur} ships</strong> (vs {vTyp} typical{growing})
+                  </div>
+                  <button className="cong-trend-btn" onClick={()=>setShowCharts(v=>!v)}>
+                    {showCharts ? 'Hide trend ↑' : 'See trend ↓'}
+                  </button>
+                </div>
+              );
+            })()}
+          </div>
+        )}
+
+        {/* ── Congestion charts — inline within header card ── */}
+        {d.routeViz && d.routeViz.type==='congestion' && showCharts && <CongestionCharts d={d}/>}
+      </div>
+
+      {/* ── 2+3. Unified recommendation + scenarios card ── */}
+      {d.threeScenarios&&(
+        <div className="scenario-card">
+
+          <div className="scenario-rec-section">
+            <div className="scenario-rec-eyebrow">Recommended action</div>
+            <div className="scenario-rec-body">
+              <div className="scenario-rec-text">{d.threeScenarios[0].rec}</div>
+              {d.exposure>0&&(
+                <div className="rec-spot-savings" style={{flexShrink:0,marginTop:2}}>Save ~${Math.round(d.exposure/1000)}k</div>
+              )}
+            </div>
+          </div>
+          <div className="scenario-tabs-section">
+            <ScenarioTabs d={d}/>
+          </div>
+        </div>
+      )}
+      </div>{/* closes detail-merged-card */}
+
+      {/* ── 4. Allocation simulator ── */}
+      {(d.status==='action'||d.status==='watch') ? (
+        <>
+          <div className="sec-hdr">Adjust allocation</div>
+          <div className="sim-prompt">Drag to explore how carrier mix affects lead time and cost.</div>
+          <MultiCarrierSimulator d={d}/>
+        </>
+      ) : (
+        <div className="lane-ok-note">Lane is within target — no reallocation needed this cycle.</div>
+      )}
+
+      {/* ── 5. Carrier detail ── */}
+      {d.carriers.length > 2 && (
+        <div className="carrier-toggle-row" onClick={()=>setShowCarriers(v=>!v)}>
+          <span className={`carrier-toggle-arrow ${showCarriers?'open':''}`}>▶</span>
+          <span className="carrier-toggle-name">Carrier detail</span>
+          <span className="carrier-toggle-summary">
+            {d.carriers.slice(0,3).map(c=>`${c.name} ${c.alloc.toFixed(0)}%`).join(' · ')}
+            {d.carriers.length>3&&` · +${d.carriers.length-3} more`}
+          </span>
+        </div>
+      )}
+      {showCarriers&&(
+        <div className="carrier-wrap" style={{marginTop:8}}>
+          <table>
+            <thead>
+              <tr>
+                <th>Carrier</th>
+                <th className="r">Alloc.</th>
+                <th className="r">TEU</th>
+                <th className="r">P80</th>
+                <th className="r">Median</th>
+                <th>Routing</th>
+                <th>Service</th>
+                <th className="r">Freight HC40</th>
+                <th>Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.carriers.map((c,i)=>(
+                <tr key={i} style={c.congested?{background:"var(--danger-bg)"}:c.routeFlag?{background:"var(--route-bg)"}:{}}>
+                  <td style={{fontWeight:600}}>{c.name}</td>
+                  <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.alloc>0?`${c.alloc.toFixed(1)}%`:<span style={{color:"var(--text-dis)"}}>0%</span>}</td>
+                  <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.teu>0?c.teu:<span style={{color:"var(--text-dis)"}}>0</span>}</td>
+                  <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.p80}d</td>
+                  <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.median}d</td>
+                  <td>
+                    <span className={`tag ${c.routing==="suez"?"routing-tag":"neutral"}`} style={{fontSize:10}}>
+                      {c.routing==="suez"?"Suez":"Cape"}
+                    </span>
+                  </td>
+                  <td style={{fontVariantNumeric:"tabular-nums",color:"var(--text-2)"}}>{c.service||"—"}</td>
+                  <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.freight>0?`$${c.freight.toLocaleString()}`:"—"}</td>
+                  <td>
+                    {c.congested
+                      ?<span className="tag action" style={{fontSize:10}}>⚠ {c.congestHub} congested</span>
+                      :c.routeFlag
+                        ?<span className="tag routing-tag" style={{fontSize:10}}>Routing change</span>
+                        :<span style={{color:"var(--text-dis)",fontSize:12}}>—</span>
+                    }
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div style={{height:32}}/>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LANE LIST PANEL
+═══════════════════════════════════════════════════════════════════════ */
+function LaneListPanel({selected, onSelect, statusFilter, setStatusFilter}){
+  const { useState: useS } = React;
+  const [search,        setSearch]        = useS('');
+  const [marketFilter,  setMarketFilter]  = useS('all');
+  const [carrierFilter, setCarrierFilter] = useS('all');
+  const [originFilter,  setOriginFilter]  = useS('all');
+  const [destFilter,    setDestFilter]    = useS('all');
+  const [sortBy,        setSortBy]        = useS('status');
+  const [showMF,        setShowMF]        = useS(false);
+  const [activeView,    setActiveView]    = useS(null);
+
+  const allLanes = Object.entries(LANES);
+  const action = allLanes.filter(([,d])=>d.status==="action");
+  const watch  = allLanes.filter(([,d])=>d.status==="watch");
+  const ok     = allLanes.filter(([,d])=>d.status==="ok");
+  const base   = [...action, ...watch, ...ok]; // default priority order
+
+  const MARKETS = [
+    {key:'all', label:'All markets'},
+    {key:'EUR', label:'EUR — Europe'},
+    {key:'NAM', label:'NAM — North America'},
+    {key:'LAM', label:'LAM — Latin America'},
+  ];
+
+  const CARRIERS = [
+    {key:'all',          label:'All carriers'},
+    {key:'Maersk Line',  label:'Maersk'},
+    {key:'MSC',          label:'MSC'},
+    {key:'Evergreen',    label:'Evergreen'},
+    {key:'CMA CGM',      label:'CMA CGM'},
+    {key:'Hapag Lloyd',  label:'Hapag Lloyd'},
+    {key:'DSV',          label:'DSV'},
+    {key:'Kuehne Nagel', label:'Kuehne Nagel'},
+  ];
+
+  // Derive unique origins + destinations from lane names ("X → Y")
+  const allOrigins = [...new Set(Object.values(LANES).map(d=>d.name.split(' → ')[0]))].sort();
+  const allDests   = [...new Set(Object.values(LANES).map(d=>d.name.split(' → ')[1]))].sort();
+  const ORIGINS = [{key:'all',label:'All origins'},   ...allOrigins.map(o=>({key:o,label:o}))];
+  const DESTS   = [{key:'all',label:'All destinations'},...allDests.map(d=>({key:d,label:d}))];
+
+  const mfActiveCount = [marketFilter,carrierFilter,originFilter,destFilter].filter(v=>v!=='all').length;
+
+  const SAVED_VIEWS = [
+    {key:'action',  emoji:'⚡', label:'Action needed', status:'action', market:'all',  mayOnly:false},
+    {key:'asia-eu', emoji:'🌏', label:'Asia → EU',     status:'all',   market:'EUR',    mayOnly:false},
+    {key:'may',     emoji:'📅', label:'May sailings',  status:'all',   market:'all',  mayOnly:true},
+  ];
+
+  const SORT_OPTS = [
+    {key:'status',   label:'Priority (default)'},
+    {key:'gap',      label:'Lead time gap — largest first'},
+    {key:'teu',      label:'Volume — most first'},
+    {key:'exposure', label:'Exposure volume — highest first'},
+  ];
+
+  function applyView(v){
+    if(activeView===v.key){
+      setActiveView(null); setStatusFilter('all'); setMarketFilter('all');
+    } else {
+      setActiveView(v.key); setStatusFilter(v.status); setMarketFilter(v.market);
+    }
+  }
+  function clearAll(){
+    setSearch(''); setStatusFilter('all'); setMarketFilter('all'); setCarrierFilter('all');
+    setOriginFilter('all'); setDestFilter('all'); setActiveView(null); setShowMF(false);
+  }
+  function clearMF(){
+    setMarketFilter('all'); setCarrierFilter('all'); setOriginFilter('all'); setDestFilter('all');
+  }
+
+  // Filter pipeline
+  let filtered = base;
+  if(statusFilter==='flagged') filtered = filtered.filter(([,d])=>d.status==='action'||d.status==='watch');
+  else if(statusFilter!=='all') filtered = filtered.filter(([,d])=>d.status===statusFilter);
+  if(marketFilter!=='all'){
+    filtered = filtered.filter(([,d])=>d.adiMarket===marketFilter);
+  }
+  if(carrierFilter!=='all') filtered = filtered.filter(([,d])=>d.carriers.some(c=>c.name===carrierFilter));
+  if(originFilter!=='all')  filtered = filtered.filter(([,d])=>d.name.startsWith(originFilter));
+  if(destFilter!=='all')    filtered = filtered.filter(([,d])=>d.name.endsWith(destFilter));
+  if(activeView==='may') filtered = filtered.filter(([,d])=>d.mayTeu>0);
+  if(search.trim()){
+    const q = search.toLowerCase();
+    filtered = filtered.filter(([,d])=>
+      d.name.toLowerCase().includes(q) ||
+      d.market.toLowerCase().includes(q) ||
+      d.carriers.some(c=>c.name.toLowerCase().includes(q))
+    );
+  }
+  // Sort (only override if not default)
+  if(sortBy==='gap')      filtered=[...filtered].sort(([,a],[,b])=>Math.abs(b.gap)-Math.abs(a.gap));
+  else if(sortBy==='teu') filtered=[...filtered].sort(([,a],[,b])=>b.totalTeu-a.totalTeu);
+  else if(sortBy==='exposure') filtered=[...filtered].sort(([,a],[,b])=>b.exposure-a.exposure);
+
+  const hasActiveFilters = search || (statusFilter!=='all') || mfActiveCount > 0;
+  const TOTAL = 3500; // simulated full fleet size
+
+  function gapCls(d){ return d.status==="action"?"danger":d.status==="watch"?"warn":"neutral"; }
+
+  return (
+    <div className="list-panel">
+
+      {/* ── Unified header: search + filters + meta ── */}
+      <div className="list-panel-head">
+        <div className="search-wrap">
+          <span className="search-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            </svg>
+          </span>
+          <input className="search-input" type="text"
+            placeholder="Search lanes, carriers, markets…"
+            value={search}
+            onChange={e=>{setSearch(e.target.value);setActiveView(null)}}
+          />
+        </div>
+        {/* Single filter row: status chips + More filters */}
+        <div className="list-panel-filters">
+          {[
+            {k:'all',    l:'All'},
+            {k:'action', l:'Action', count:action.length, bg:'danger'},
+            {k:'watch',  l:'Watch',  count:watch.length,  bg:'warn'},
+            {k:'ok',     l:'On track'},
+          ].map(({k,l,count,bg})=>(
+            <button key={k}
+              className={`filter-chip ${statusFilter===k?"active":""}`}
+              onClick={()=>{setStatusFilter(k);setActiveView(null);setShowMF(false)}}>
+              {l}
+              {count!=null&&<span style={{
+                marginLeft:3,fontSize:10,fontWeight:700,padding:"1px 5px",borderRadius:8,
+                background:statusFilter===k?"rgba(255,255,255,.28)":`var(--${bg}-bg)`,
+                color:statusFilter===k?"#fff":`var(--${bg}-t)`
+              }}>{count}</span>}
+            </button>
+          ))}
+          {/* More filters */}
+          <div className="more-filters-wrap">
+            <button className={`more-filters-btn ${mfActiveCount>0?"has-active":""}`}
+              onClick={()=>setShowMF(v=>!v)}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="21" y1="6" x2="3" y2="6"/><line x1="16" y1="12" x2="8" y2="12"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+              More filters
+              {mfActiveCount>0&&<span className="mf-badge">{mfActiveCount}</span>}
+            </button>
+            {showMF&&(<>
+              <div className="mf-overlay" onClick={()=>setShowMF(false)}/>
+              <div className="more-filters-panel">
+                <div className="mf-row">
+                  <span className="mf-row-label">Origin</span>
+                  <div className="mf-select-wrap">
+                    <select className="mf-select" value={originFilter} onChange={e=>setOriginFilter(e.target.value)}>
+                      {ORIGINS.map(({key,label})=><option key={key} value={key}>{label}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="mf-row">
+                  <span className="mf-row-label">Destination</span>
+                  <div className="mf-select-wrap">
+                    <select className="mf-select" value={destFilter} onChange={e=>setDestFilter(e.target.value)}>
+                      {DESTS.map(({key,label})=><option key={key} value={key}>{label}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="mf-row">
+                  <span className="mf-row-label">Market</span>
+                  <div className="mf-select-wrap">
+                    <select className="mf-select" value={marketFilter} onChange={e=>setMarketFilter(e.target.value)}>
+                      {MARKETS.map(({key,label})=><option key={key} value={key}>{label}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="mf-row">
+                  <span className="mf-row-label">Carrier</span>
+                  <div className="mf-select-wrap">
+                    <select className="mf-select" value={carrierFilter} onChange={e=>setCarrierFilter(e.target.value)}>
+                      {CARRIERS.map(({key,label})=><option key={key} value={key}>{label}</option>)}
+                    </select>
+                  </div>
+                </div>
+                {mfActiveCount>0&&(<>
+                  <div className="mf-divider"/>
+                  <div className="mf-clear-row">
+                    <button className="mf-clear-btn" onClick={clearMF}>Clear filters</button>
+                  </div>
+                </>)}
+              </div>
+            </>)}
+          </div>
+        </div>
+        {/* Count + sort meta row */}
+        <div className="list-panel-meta">
+          <span><strong>{filtered.length}</strong> of {TOTAL.toLocaleString()} lanes</span>
+          <div className="meta-right">
+            {hasActiveFilters&&
+              <button className="count-clear" onClick={clearAll}>✕ Clear all</button>
+            }
+            <div className="sort-wrap">
+              <span className="sort-label">Sort:</span>
+              <select className="sort-select" value={sortBy} onChange={e=>setSortBy(e.target.value)}>
+                {SORT_OPTS.map(o=><option key={o.key} value={o.key}>{o.label}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Lane list ── */}
+      <div className="lane-list">
+        {filtered.length===0&&(
+          <div style={{padding:"32px 14px",textAlign:"center"}}>
+            <div style={{fontSize:14,fontWeight:600,color:"var(--text)",marginBottom:4}}>No lanes found</div>
+            <div style={{fontSize:12,color:"var(--text-3)"}}>Try adjusting your filters or search</div>
+          </div>
+        )}
+        {filtered.map(([id,d])=>(
+          <div key={id}
+            className={`lane-item ${selected===id?"selected":""}`}
+            onClick={()=>onSelect(id)}>
+            {/* Row 1: name + status pill */}
+            <div className="li-row1">
+              <div className="li-name">{d.name}</div>
+              {d.status!=="ok" && (
+                <span className={`li-status-pill ${d.status}`}>{d.statusLabel}</span>
+              )}
+            </div>
+            {/* Row 2: meta (market chip + carriers + TEU) | gap */}
+            <div className="li-row2">
+              <div className="li-meta-row">
+                <div className="li-meta-line1">
+                  <span className="li-teu-tag">
+                    {d.mayTeu+d.junTeu>0
+                      ? <>{(d.mayTeu+d.junTeu).toLocaleString()} <span>TEU May–Jun</span></>
+                      : <>{d.totalTeu.toLocaleString()} <span>TEU</span></>}
+                  </span>
+                </div>
+                <div className="li-meta-line2">
+                  {d.carriers.map((c,i)=>(
+                    <React.Fragment key={i}>
+                      <span className="li-carrier-dot"/>
+                      <span className="li-carrier-name">{c.name}</span>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+              <div className="li-gap-group">
+                <span className={`li-gap ${gapCls(d)}`}>{d.gap>0?"+":""}{d.gap.toFixed(1)}d</span>
+                <span className="li-gap-label">vs target</span>
+              </div>
+            </div>
+            {/* Row 3: subtitle italic */}
+            {d.subtitle && <div className="li-subtitle">{d.subtitle}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SCORECARDS
+═══════════════════════════════════════════════════════════════════════ */
+function Scorecards({statusFilter, onFilterChange}){
+  const lanes        = Object.values(LANES);
+  const actionLanes  = lanes.filter(d=>d.status==="action");
+  const watchLanes   = lanes.filter(d=>d.status==="watch");
+  const flaggedLanes = [...actionLanes, ...watchLanes];
+  const totalExposure= actionLanes.reduce((s,d)=>s+(d.exposure||0),0);
+  const actionTeu    = actionLanes.reduce((s,d)=>s+d.totalTeu,0);
+  const totalTeu     = lanes.reduce((s,d)=>s+d.totalTeu,0);
+  const fleetPct     = Math.round(actionTeu/totalTeu*100);
+  const avgGap       = flaggedLanes.length ? (flaggedLanes.reduce((s,d)=>s+Math.abs(d.gap),0)/flaggedLanes.length) : 0;
+
+
+  return (
+    <div className="scorecard-section">
+      <div className="scorecard-grid">
+
+        {/* Card 0 — Lanes flagged (clickable) */}
+        <div className={`sc-card clickable ${statusFilter==='flagged'?'sc-active':''}`}
+          onClick={()=>onFilterChange(statusFilter==='flagged'?'all':'flagged')}>
+          <div className="sc-card-head">
+            <div className="sc-card-head-left">
+              <div className="sc-card-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3142C8" strokeWidth="2" strokeLinecap="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+              <span className="sc-card-title">Lanes flagged</span>
+            </div>
+          </div>
+          <div className="sc-card-foot">
+            <div className="sc-num-group">
+              <span className="sc-num">{flaggedLanes.length}</span>
+              <span className="sc-unit">of {lanes.length} monitored</span>
+            </div>
+            <span className="sc-view-hint">{statusFilter==='flagged'?'✕ Clear':'View lanes →'}</span>
+          </div>
+        </div>
+
+        {/* Card 1 — Estimated excess cost */}
+        <div className="sc-card">
+          <div className="sc-card-head">
+            <div className="sc-card-head-left">
+              <div className="sc-card-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3142C8" strokeWidth="2" strokeLinecap="round">
+                  <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+              </div>
+              <span className="sc-card-title">Estimated excess cost</span>
+            </div>
+          </div>
+          <div className="sc-card-foot">
+            <div className="sc-num-group">
+              <span className="sc-num">${(totalExposure/1000).toFixed(0)}k</span>
+              <span className="sc-unit">if untreated</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2 — TEU at risk */}
+        <div className="sc-card">
+          <div className="sc-card-head">
+            <div className="sc-card-head-left">
+              <div className="sc-card-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3142C8" strokeWidth="2" strokeLinecap="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+              </div>
+              <span className="sc-card-title">TEU at risk</span>
+            </div>
+          </div>
+          <div className="sc-card-foot">
+            <div className="sc-num-group">
+              <span className="sc-num">{actionTeu.toLocaleString()}</span>
+              <span className="sc-unit">TEU</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3 — Escalated this cycle (clickable) */}
+        <div className={`sc-card clickable ${statusFilter==='action'?'sc-active':''}`}
+          onClick={()=>onFilterChange(statusFilter==='action'?'all':'action')}>
+          <div className="sc-card-head">
+            <div className="sc-card-head-left">
+              <div className="sc-card-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3142C8" strokeWidth="2" strokeLinecap="round">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+                </svg>
+              </div>
+              <span className="sc-card-title">Escalated this cycle</span>
+            </div>
+          </div>
+          <div className="sc-card-foot">
+            <div className="sc-num-group">
+              <span className="sc-num">{actionLanes.length}</span>
+              <span className="sc-unit">lanes</span>
+            </div>
+            <span className="sc-view-hint">{statusFilter==='action'?'✕ Clear':'View lanes →'}</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════════════════════════════════ */
+function Topbar(){
+  const actionCount = Object.values(LANES).filter(d=>d.status==="action").length;
+  return (
+    <div className="topbar">
+      <div className="topbar-left">
+        <div className="topbar-title">Lead Time Optimization</div>
+      </div>
+      <div className="topbar-right">
+        <div className="freshness">
+          <div className="freshness-dot"/>
+          <span>Updated Apr 28, 2026</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   APP
+═══════════════════════════════════════════════════════════════════════ */
+function App(){
+  const [selectedLane, setSelectedLane] = useState('kh_de');
+  const [statusFilter, setStatusFilter] = useState('all');
+
+  return (
+    <div className="layout">
+      <Sidebar/>
+      <div className="main">
+        <Topbar/>
+        <Scorecards statusFilter={statusFilter} onFilterChange={setStatusFilter}/>
+        <div className="split-body">
+          <div className="split-frame">
+            <LaneListPanel
+              selected={selectedLane}
+              onSelect={setSelectedLane}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+            />
+            <div className="detail-panel">
+              <LaneDetail slug={selectedLane} splitMode={true}/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById("root"));
+</script>
+</body>
+</html>
