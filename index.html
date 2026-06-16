@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Lead Time Optimization — Movement by project44</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════════════════════════════
+   MOVEMENT PLATFORM — DESIGN TOKENS
+   Source: d44-TMS/design-system/index.html (canonical token file)
+   Monochromatic indigo system — no purple routing variant
+══════════════════════════════════════════════════════════════════════ */
+:root{
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+
+  /* ── Raw design system tokens (verbatim from d44-TMS DS) ──────────── */
+  --color-primary-main:   #4f4cf3;
+  --color-primary-hover:  #3836d4;
+  --color-primary-active: #16147f;
+  --color-bg-default:     #ffffff;
+  --color-bg-secondary:   #f3f4f6;
+  --color-bg-tertiary:    #e5e7eb;
+  --color-bg-subtle:      #f9fafb;
+  --color-bg-danger:      #fef2f2;
+  --color-bg-success:     #ecfdf5;
+  --color-bg-info:        #e8ebff;
+  --color-bg-warning:     #fef3c7;
+  --color-border:         #e5e7eb;
+  --color-border-danger:  #991b1b;
+  --color-text-primary:   #030712;
+  --color-text-secondary: #374151;
+  --color-text-tertiary:  #6b7280;
+  --color-text-danger:    #b91c1c;
+  --color-text-success:   #047857;
+  --color-text-warning:   #ba7500;
+  --color-text-disabled:  #9ca3af;
+  --color-text-info:      #5f5cff;
+  --shadow-small:  0px 4px 16px -8px rgba(56,54,212,.16),0px 0px 1px 0px rgba(56,54,212,.50);
+  --shadow-medium: 0px 12px 16px -8px rgba(56,54,212,.08),0px 2px 2px 0px rgba(56,54,212,.07),0px -1px 2px 0px rgba(56,54,212,.02);
+
+  /* ── LTO aliases → DS tokens ──────────────────────────────────────── */
+  --nav:            #16147f;                   /* color-primary-active — confirmed from screenshots */
+  --primary:        var(--color-primary-main);
+  --primary-hover:  var(--color-primary-hover);
+  --primary-bg:     var(--color-bg-info);
+  --text:           var(--color-text-primary);
+  --text-2:         var(--color-text-secondary);
+  --text-3:         var(--color-text-tertiary);
+  --text-dis:       var(--color-text-disabled);
+  --bg:             var(--color-bg-subtle);    /* #f9fafb — clean near-white page bg */
+  --surface:        var(--color-bg-default);
+  --bd:             var(--color-border);
+  --bd-strong:      #d1d5db;
+  /* Danger (Red) */
+  --danger-t:       var(--color-text-danger);
+  --danger-bg:      var(--color-bg-danger);
+  --danger-bd:      #fca5a5;
+  /* Success (Green) */
+  --success-t:      var(--color-text-success);
+  --success-bg:     var(--color-bg-success);
+  --success-bd:     #6ee7b7;
+  /* Warning (Amber — replaces orange) */
+  --warn-t:         var(--color-text-warning);
+  --warn-bg:        var(--color-bg-warning);
+  --warn-bd:        #fde68a;
+  /* Routing — merged into info/indigo for monochromatic system */
+  --route-t:        var(--color-text-info);
+  --route-bg:       var(--color-bg-info);
+  --route-bd:       rgba(79,76,243,.30);
+  /* Shadows */
+  --shadow-sm:      var(--shadow-small);
+  --shadow-md:      var(--shadow-medium);
+  --card-shadow:    var(--shadow-small);
+  --card-shadow-hover: 0px 6px 20px -8px rgba(56,54,212,.24),0px 0px 2px 0px rgba(56,54,212,.60);
+  /* Radius */
+  --radius:         12px;
+  --radius-sm:      4px;
+  --radius-full:    9999px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:14px;line-height:20px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+.layout{display:flex;height:100vh;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+.sidebar{width:56px;flex-shrink:0;z-index:100;height:100vh;overflow:hidden}
+
+/* ── Topbar — single bar with title + pill tabs + actions ────────────── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--bd);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px;flex-shrink:0;gap:0}
+.topbar-left{display:flex;align-items:center;gap:0;flex:1;min-width:0}
+.topbar-title{font-size:16px;font-weight:700;line-height:24px;letter-spacing:-.01em;color:var(--text);white-space:nowrap;margin-right:14px}
+/* Pill tab group — inline with the title, matching Movement Procurement Management */
+.tab-group{display:flex;align-items:center;background:var(--color-bg-secondary);border-radius:20px;padding:3px;gap:2px}
+.tab-pill{padding:4px 14px;border-radius:16px;font-size:14px;font-weight:400;line-height:20px;color:var(--text-2);cursor:pointer;border:none;background:transparent;transition:all .12s;font-family:var(--font);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tab-pill:hover{color:var(--text);background:rgba(0,0,0,.05)}
+.tab-pill.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
+.tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10px;font-weight:700;background:var(--danger-t);color:#fff;line-height:1}
+.tab-pill:not(.active) .tab-count{background:rgba(198,40,40,.12);color:var(--danger-t)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.topbar-badge{font-size:12px;font-weight:600;line-height:18px;background:transparent;color:var(--text-3);letter-spacing:0}
+.freshness{display:flex;align-items:center;gap:5px;font-size:12px;line-height:18px;color:var(--text-3)}
+.freshness-dot{width:6px;height:6px;border-radius:50%;background:#43a047;flex-shrink:0}
+.freshness-sep{color:var(--bd-strong);margin:0 2px}
+
+/* ── Breadcrumb (L2) ─────────────────────────────────────────────────── */
+.tabs-bar{display:none} /* deprecated — tabs now in topbar */
+
+/* ── Breadcrumb ──────────────────────────────────────────────────────── */
+.breadcrumb-bar{background:var(--surface);border-bottom:1px solid var(--bd);padding:0 24px;height:40px;display:flex;align-items:center}
+.breadcrumb{display:flex;align-items:center;gap:5px;font-size:12px;line-height:18px}
+.bc-link{color:var(--text-2);cursor:pointer;font-weight:400}.bc-link:hover{color:var(--primary);text-decoration:underline}
+.bc-sep{color:var(--bd-strong);font-size:12px}.bc-cur{color:var(--text);font-weight:600}
+
+/* ── Content area ────────────────────────────────────────────────────── */
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   KPI CARDS — matches d44-TMS snapshot card pattern exactly
+   Top: icon + title + menu  /  Bottom: large value + unit  +  chip
+══════════════════════════════════════════════════════════════════════ */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.kpi-v2{background:var(--surface);border:1px solid var(--bd);border-radius:16px;padding:18px 20px 16px;box-shadow:var(--card-shadow);display:flex;flex-direction:column;gap:20px}
+/* Top row: icon + title (can wrap) + menu */
+.kpi-v2-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.kpi-v2-head-left{display:flex;align-items:flex-start;gap:9px;flex:1;min-width:0}
+.kpi-v2-icon{width:28px;height:28px;border-radius:8px;background:var(--color-bg-info);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.kpi-v2-label{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.kpi-v2-menu{color:var(--text-dis);cursor:pointer;flex-shrink:0;padding:2px;border-radius:4px;transition:background .1s,color .1s;line-height:0}
+.kpi-v2-menu:hover{background:var(--color-bg-secondary);color:var(--text-2)}
+/* Bottom row: number+unit left, chip right */
+.kpi-v2-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-v2-num{display:flex;align-items:baseline;gap:5px}
+.kpi-v2-value{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:42px;color:var(--text)}
+.kpi-v2-unit{font-size:14px;font-weight:400;line-height:20px;color:var(--text-3)}
+.kpi-v2-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:9999px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;background:var(--color-bg-info);color:var(--color-text-info);border:1px solid rgba(79,76,243,.15)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   SIGNAL LEGEND — lighter, inline style
+══════════════════════════════════════════════════════════════════════ */
+.sig-legend{display:flex;align-items:center;gap:16px;padding:0 0 10px;font-size:12px;line-height:18px;color:var(--text-2);flex-wrap:wrap;border-bottom:1px solid var(--bd);margin-bottom:14px}
+.sig-legend-label{font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);margin-right:4px}
+.sig-leg-item{display:flex;align-items:center;gap:5px}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.leg-dot.danger{background:var(--danger-t)}.leg-dot.warn{background:var(--warn-t)}.leg-dot.route{background:var(--route-t)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   TABLE — clean, Movement-style
+══════════════════════════════════════════════════════════════════════ */
+.tbl-wrap{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;box-shadow:var(--card-shadow)}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--surface);white-space:nowrap}
+thead th.r{text-align:right}
+.th-wrap{display:inline-flex;align-items:center;gap:4px}
+.th-i{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;background:rgba(0,0,0,.08);color:var(--text-3);font-size:8px;font-weight:700;cursor:help;position:relative;flex-shrink:0;font-style:italic}
+.th-i:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:400;line-height:18px;font-style:normal;white-space:normal;max-width:240px;z-index:999;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--bd);font-size:14px;line-height:20px;vertical-align:middle}
+tbody td.r{text-align:right}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover td{background:var(--color-bg-info)}
+.tbl-group-hdr td{padding:7px 14px;font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);background:var(--color-bg-subtle);border-bottom:1px solid var(--bd);letter-spacing:.01em}
+.tbl-expander td{padding:0}
+.expander-inner{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:12px;font-weight:600;line-height:18px;color:var(--text-2);cursor:pointer;background:var(--color-bg-subtle);border-bottom:1px solid var(--bd)}
+.expander-inner:hover{background:var(--color-bg-secondary);color:var(--text)}
+.exp-arrow{font-size:9px;transition:transform .18s;display:inline-block;color:var(--text-3)}
+.exp-arrow.open{transform:rotate(90deg)}
+
+/* ── Tags / chips ────────────────────────────────────────────────────── */
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap}
+.tag.action{background:var(--danger-bg);color:var(--danger-t)}
+.tag.watch{background:var(--primary-bg);color:var(--primary)}
+.tag.ok{background:var(--success-bg);color:var(--success-t)}
+.tag.neutral{background:var(--color-bg-secondary);color:var(--text-2)}
+.tag.routing-tag{background:var(--route-bg);color:var(--route-t)}
+.tag.congestion{background:var(--danger-bg);color:var(--danger-t)}
+.tag.warn-tag{background:var(--warn-bg);color:var(--warn-t)}
+
+/* ── Signal dots ─────────────────────────────────────────────────────── */
+.sig-dots{display:flex;gap:4px;align-items:center}
+.sig-dot{width:9px;height:9px;border-radius:50%;cursor:default;flex-shrink:0;position:relative}
+.sig-dot.crit{background:var(--danger-t)}.sig-dot.warn{background:var(--warn-t)}.sig-dot.route{background:var(--route-t)}.sig-dot.none{background:var(--bd)}
+.sig-dot[title]:hover::after{content:attr(title);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:5px 9px;border-radius:5px;font-size:12px;line-height:18px;white-space:nowrap;z-index:999;font-family:var(--font);font-weight:400;pointer-events:none}
+
+/* ── Lane name ───────────────────────────────────────────────────────── */
+.lane-name{font-weight:600;font-size:14px;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.lane-sub{font-size:12px;line-height:18px;color:var(--text-3);margin-top:1px;max-width:340px}
+
+/* ── Gap values ──────────────────────────────────────────────────────── */
+.gap-danger{color:var(--danger-t);font-weight:600}
+.gap-warn{color:var(--warn-t);font-weight:600}
+
+/* ══════════════════════════════════════════════════════════════════════
+   EXEC / RISK SNAPSHOT — KPI cards (3-up)
+══════════════════════════════════════════════════════════════════════ */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.kpi-card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);padding:20px 20px 16px;box-shadow:var(--card-shadow)}
+.kpi-card .cl{font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);margin-bottom:10px}
+.kpi-card .cv{font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1;margin-bottom:5px}
+.kpi-card .cv.danger{color:var(--danger-t)}.kpi-card .cv.warn{color:var(--warn-t)}.kpi-card .cv.primary{color:var(--primary)}
+.kpi-card .cs{font-size:12px;color:var(--text-2)}
+
+/* ── TEU distribution bar ────────────────────────────────────────────── */
+.teu-bar{display:flex;height:28px;border-radius:6px;overflow:hidden;margin-bottom:6px;border:1px solid var(--bd)}
+.teu-seg{display:flex;align-items:center;justify-content:center;font-size:12px;line-height:18px;font-weight:600}
+.teu-seg.action{background:#ffebee;color:var(--danger-t)}
+.teu-seg.watch{background:var(--primary-bg);color:var(--primary)}
+.teu-seg.ok{background:var(--success-bg);color:var(--success-t)}
+
+/* ── Action cards (exec view) ────────────────────────────────────────── */
+.action-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.action-card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);padding:16px;cursor:pointer;transition:box-shadow .15s,border-color .15s;box-shadow:var(--card-shadow)}
+.action-card:hover{border-color:var(--danger-t);box-shadow:var(--card-shadow-hover)}
+.ac-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.ac-name{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.ac-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:10px}
+.ac-ml{font-size:12px;font-weight:400;line-height:18px;color:var(--text-3);margin-bottom:3px}
+.ac-mv{font-size:16px;font-weight:700;line-height:24px;color:var(--text)}
+.ac-mv.danger{color:var(--danger-t)}
+.ac-status{font-size:12px;font-weight:600;line-height:18px;padding:3px 9px;border-radius:100px;display:inline-flex;align-items:center;gap:4px}
+.ac-status.pos{color:var(--success-t);background:var(--success-bg)}
+.ac-status.review{color:var(--warn-t);background:var(--warn-bg)}
+
+/* ── Watch list ──────────────────────────────────────────────────────── */
+.watch-list-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px;line-height:20px;cursor:pointer}
+.watch-list-item:hover .wli-name{color:var(--primary)}
+.watch-list-item:last-child{border-bottom:none}
+.wli-name{font-weight:600;color:var(--text)}
+.wli-meta{font-size:12px;line-height:18px;color:var(--text-3)}
+
+/* ── Horizon bar ─────────────────────────────────────────────────────── */
+.horizon-bar{display:flex;height:26px;border-radius:6px;overflow:hidden;max-width:360px;border:1px solid var(--bd)}
+.hz-seg{display:flex;align-items:center;justify-content:center;font-size:12px;line-height:18px;font-weight:600}
+.hz-seg.may{background:var(--color-bg-warning);color:var(--color-text-warning)}
+.hz-seg.jun{background:#fff3e0;color:var(--warn-t)}
+
+/* ── Lane detail header ──────────────────────────────────────────────── */
+.ld-header{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);padding:20px 22px;margin-bottom:14px;box-shadow:var(--card-shadow)}
+.ld-title{font-size:20px;font-weight:700;line-height:30px;letter-spacing:-.01em;color:var(--text);margin-bottom:2px}
+.ld-meta{font-size:12px;line-height:18px;color:var(--text-3);margin-bottom:18px}
+.ld-metrics{display:flex;gap:32px;flex-wrap:wrap}
+.ld-m .ml{font-size:12px;font-weight:400;line-height:18px;color:var(--text-3);margin-bottom:3px}
+.ld-m .mv{font-size:20px;font-weight:700;line-height:30px;letter-spacing:-.01em;color:var(--text)}
+.ld-m .md{font-size:12px;line-height:18px;margin-top:3px;color:var(--text-3)}
+.ld-m .md.danger{color:var(--danger-t)}.ld-m .md.success{color:var(--success-t)}.ld-m .md.info{color:var(--primary)}
+
+/* ── Recommended action box ──────────────────────────────────────────── */
+.rec-box{background:var(--primary-bg);border:1px solid rgba(79,76,243,.20);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;display:flex;align-items:flex-start;gap:12px;box-shadow:var(--card-shadow)}
+.rec-icon{width:28px;height:28px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.rec-label{font-size:12px;font-weight:600;line-height:18px;color:var(--primary);margin-bottom:4px}
+.rec-text{font-size:14px;line-height:20px;color:var(--text);font-weight:400}
+
+/* ── Section labels ──────────────────────────────────────────────────── */
+.sec-hdr{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text-2);margin:22px 0 10px;padding-bottom:0}
+
+/* ── Fleet distribution strip ───────────────────────────────────────── */
+.fleet-strip{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;box-shadow:var(--card-shadow)}
+.fleet-strip-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fleet-strip-label{font-size:12px;font-weight:600;line-height:18px;color:var(--text-3)}
+.fleet-strip-legend{display:flex;gap:16px}
+.fleet-leg-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2)}
+.fleet-leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+/* Monochromatic indigo scale: full → mid → tint */
+.fleet-leg-dot.action{background:#4f4cf3}.fleet-leg-dot.watch{background:#a5aee8}.fleet-leg-dot.ok{background:#d4d7f7}
+.fleet-bar{display:flex;height:8px;border-radius:100px;overflow:hidden;background:var(--color-bg-tertiary)}
+.fleet-seg{height:100%;transition:width .3s}
+.fleet-seg.action{background:#4f4cf3}.fleet-seg.watch{background:#a5aee8}.fleet-seg.ok{background:#d4d7f7}
+.fleet-departure{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)}
+.fleet-dep-bar{display:flex;height:20px;border-radius:5px;overflow:hidden;flex:1;max-width:200px;border:1px solid var(--bd)}
+.fleet-dep-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.fleet-dep-seg.may{background:#4f4cf3;color:#fff}
+.fleet-dep-seg.jun{background:#a5aee8;color:#16147f}
+
+/* ── Signal / alert cards ────────────────────────────────────────────── */
+.sig-card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;box-shadow:var(--card-shadow)}
+.sig-card.danger{border-left:3px solid var(--danger-t)}.sig-card.warn{border-left:3px solid var(--warn-t)}.sig-card.route{border-left:3px solid var(--route-t)}.sig-card.success{border-left:3px solid var(--success-t)}
+.sc-type{font-size:12px;font-weight:600;line-height:18px;color:var(--text-3);margin-bottom:6px;letter-spacing:.01em}
+.sig-card.danger .sc-type{color:var(--danger-t)}.sig-card.warn .sc-type{color:var(--warn-t)}.sig-card.route .sc-type{color:var(--route-t)}.sig-card.success .sc-type{color:var(--success-t)}
+.sig-card p{font-size:14px;line-height:20px;color:var(--text-2);margin-bottom:4px}.sig-card p:last-child{margin:0}.sig-card strong{color:var(--text);font-weight:600}
+
+/* ── Scenario segment control ────────────────────────────────────────── */
+.scn-tabs{display:flex;gap:2px;margin-bottom:14px;flex-wrap:wrap;background:var(--color-bg-secondary);border-radius:8px;padding:3px;width:fit-content}
+.scn-tab{padding:5px 14px;border-radius:6px;font-size:12px;font-weight:600;line-height:18px;cursor:pointer;border:none;background:transparent;color:var(--text-2);transition:all .1s;font-family:var(--font)}
+.scn-tab:hover:not(.active){color:var(--text)}.scn-tab.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.06)}
+
+/* ── Scenario panel ──────────────────────────────────────────────────── */
+.scn-panel{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--card-shadow)}
+.scn-panel-hdr{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:baseline;justify-content:space-between;background:var(--color-bg-subtle)}
+.scn-panel-hdr .ph-title{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.scn-panel-hdr .ph-meta{font-size:12px;line-height:18px;color:var(--text-3);display:flex;gap:16px}
+.scn-body{padding:16px}
+.scn-savings{margin-top:12px;padding:10px 13px;background:var(--success-bg);border-radius:6px;font-size:12px;font-weight:600;line-height:18px;color:var(--success-t)}
+
+/* ── Distribution bar ────────────────────────────────────────────────── */
+.dist-bar{display:flex;height:20px;border-radius:4px;overflow:hidden;min-width:180px}
+.dist-legend{display:flex;gap:12px;margin-top:9px;flex-wrap:wrap}
+.dl-item{display:flex;align-items:center;gap:4px;font-size:12px;line-height:18px;color:var(--text-2)}
+.dl-swatch{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* ── Carrier table wrapper ───────────────────────────────────────────── */
+.carrier-wrap{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--card-shadow)}
+
+/* ══════════════════════════════════════════════════════════════════════
+   PRIORITY STACK — card-based lane layout
+══════════════════════════════════════════════════════════════════════ */
+.ps-section{margin-bottom:24px}
+.ps-section-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;line-height:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);margin-bottom:12px}
+.ps-section-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:100px;font-size:11px;font-weight:700;line-height:1}
+.ps-show-toggle{margin-left:auto;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--primary);cursor:pointer;padding:0;border:none;background:transparent;font-family:var(--font)}
+.ps-show-toggle:hover{text-decoration:underline}
+/* Action cards */
+.ps-action-card{background:var(--surface);border:1px solid var(--danger-bd);border-left:3px solid var(--danger-t);border-radius:12px;padding:18px 20px 16px;box-shadow:var(--card-shadow);cursor:pointer;transition:box-shadow .15s;margin-bottom:10px}
+.ps-action-card:hover{box-shadow:var(--card-shadow-hover)}
+.ps-action-card:last-child{margin-bottom:0}
+.ps-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:14px}
+.ps-card-name{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.ps-card-sub{font-size:12px;font-weight:400;line-height:18px;color:var(--text-3);margin-top:1px}
+.ps-card-metrics{display:flex;gap:28px;flex-shrink:0}
+.ps-metric .ml{font-size:12px;font-weight:400;line-height:18px;color:var(--text-3);margin-bottom:2px}
+.ps-metric .mv{font-size:20px;font-weight:700;line-height:28px;letter-spacing:-.02em;color:var(--text)}
+.ps-card-rec{background:var(--color-bg-info);border:1px solid rgba(79,76,243,.12);border-radius:8px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.ps-rec-label{font-size:12px;font-weight:600;line-height:18px;color:var(--primary);margin-bottom:2px}
+.ps-rec-text{font-size:14px;line-height:20px;color:var(--text);font-weight:400}
+.ps-card-footer{display:flex;align-items:center;justify-content:space-between}
+.ps-view-btn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:18px;color:var(--primary);background:transparent;border:none;cursor:pointer;padding:0;font-family:var(--font)}
+.ps-view-btn:hover{text-decoration:underline}
+/* Watch grid */
+.ps-watch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ps-watch-card{background:var(--surface);border:1px solid var(--bd);border-left:3px solid var(--warn-bd);border-radius:12px;padding:14px 16px;box-shadow:var(--card-shadow);cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.ps-watch-card:hover{box-shadow:var(--card-shadow-hover);border-left-color:var(--warn-t)}
+.ps-watch-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.ps-watch-metrics{display:flex;gap:20px}
+.ps-watch-metric .wl{font-size:12px;font-weight:400;line-height:18px;color:var(--text-3);margin-bottom:1px}
+.ps-watch-metric .wv{font-size:16px;font-weight:700;line-height:24px;letter-spacing:-.01em;color:var(--text)}
+/* On-track list */
+.ps-ok-list{background:var(--surface);border:1px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:var(--card-shadow)}
+.ps-ok-item{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .1s}
+.ps-ok-item:last-child{border-bottom:none}
+.ps-ok-item:hover{background:var(--color-bg-subtle)}
+.ps-ok-name{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;color:var(--text)}
+.ps-ok-meta{font-size:12px;line-height:18px;color:var(--text-3);margin-top:1px}
+
+/* ── Footer note ─────────────────────────────────────────────────────── */
+.fn{font-size:12px;line-height:18px;color:var(--text-dis);margin-top:20px;padding-top:12px;border-top:1px solid var(--bd)}
+.fn .signal-note{color:var(--warn-t);font-weight:600}
+
+/* ── Synthetic / pilot badge ─────────────────────────────────────────── */
+.synthetic{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:18px;color:var(--warn-t);background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:100px;padding:2px 9px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════════════════ */
+const LANES = {
+  kh_de: {
+    name:"Cambodia → Germany", market:"Asia → Europe",
+    totalTeu:711, mayTeu:395, junTeu:316,
+    p44P80:36.4, plannedP80:44, gap:-7.6,
+    exposedTeu:0, exposure:127545,
+    status:"action", statusLabel:"Action needed",
+    subtitle:"Evergreen FDR returned to Suez. Allocation optimisation available to close gap.",
+    actionStatus:"Shift reduces gap",
+    hubs:[], routingSigs:[
+      {label:"Evergreen FDR",note:"Returned to Suez routing — effective now",carrier:"Evergreen",type:"effective"}
+    ],
+    carriers:[
+      {name:"Maersk Line",teu:537,alloc:75.5,p80:36,median:29.5,routing:"cape",freight:2150,congested:false},
+      {name:"MSC",       teu:105,alloc:14.8,p80:44,median:36.1,routing:"cape",freight:2155,congested:false},
+      {name:"Evergreen", teu:69, alloc:9.7, p80:28,median:23.0,routing:"suez",freight:1900,congested:false,routeFlag:true}
+    ],
+    scenarios:[
+      {name:"Hold current",  lt:36.4,vsSap:-7.6,cost:2124204,dist:{"DOE14+":51.4,"DOE7-14":28.7,"DOE1-7":11.2,"OnTime":1.0,"DOL1-7":5.6,"DOL7-14":1.8,"DOL14+":0.2}},
+      {name:"MSC → 25%",    lt:37.3,vsSap:-6.7,cost:2090994,dist:{"DOE14+":48.0,"DOE7-14":29.2,"DOE1-7":12.3,"OnTime":1.5,"DOL1-7":6.2,"DOL7-14":2.4,"DOL14+":0.4}},
+      {name:"MSC → 35%",    lt:38.2,vsSap:-5.8,cost:2063608,dist:{"DOE14+":44.2,"DOE7-14":29.9,"DOE1-7":14.4,"OnTime":1.6,"DOL1-7":6.8,"DOL7-14":2.1,"DOL14+":0.9}},
+      {name:"MSC → 45%",    lt:39.1,vsSap:-4.9,cost:2029239,dist:{"DOE14+":42.0,"DOE7-14":28.6,"DOE1-7":15.9,"OnTime":1.5,"DOL1-7":7.9,"DOL7-14":2.8,"DOL14+":1.2}},
+      {name:"MSC → 55%",    lt:40.0,vsSap:-4.0,cost:1996659,dist:{"DOE14+":36.6,"DOE7-14":30.1,"DOE1-7":17.2,"OnTime":1.7,"DOL1-7":9.3,"DOL7-14":3.5,"DOL14+":1.6}}
+    ]
+  },
+  kh_gb:{
+    name:"Cambodia → United Kingdom", market:"Asia → Europe",
+    totalTeu:243, mayTeu:140, junTeu:103,
+    p44P80:42.0, plannedP80:36, gap:6.0,
+    exposedTeu:133, exposure:38876,
+    status:"action", statusLabel:"Action needed",
+    subtitle:"Le Havre congestion (RED, worsening) affecting MSC. Maersk routes via London Gateway — unaffected.",
+    actionStatus:"Shift recommended",
+    hubs:[{hub:"FRLEH",name:"Le Havre",status:"RED",trajectory:"WORSENING",dwell:12,baseline:7}],
+    routingSigs:[],
+    carriers:[
+      {name:"Maersk Line",teu:110,alloc:45.3,p80:36,median:30,routing:"cape",freight:2200,congested:false},
+      {name:"MSC",        teu:133,alloc:54.7,p80:42,median:35,routing:"cape",freight:2275,congested:true,congestHub:"Le Havre"}
+    ],
+    congScenarios:[
+      {name:"Holds (12d dwell)",    lt:42.0,vsSap:6.0, cost:586298,rec:"Shift MSC to 25% or below. Maersk is clear at London Gateway. Saves ~$21k vs. holding."},
+      {name:"Worsens (14d dwell)",  lt:43.1,vsSap:7.1, cost:597584,rec:"Shift MSC to 10% urgently — every extra day of congestion adds demurrage. Worst case +$11k vs. holds scenario."},
+      {name:"Resolves (7d baseline)",lt:39.3,vsSap:3.3,cost:558456,rec:"Even if congestion clears, lane remains 3.3d above Planned P80. Recommend reviewing Planned P80 target."}
+    ]
+  },
+  ho_chi_minh_de:{
+    name:"Ho Chi Minh Region → Germany", market:"Asia → Europe",
+    totalTeu:2784, mayTeu:0, junTeu:0,
+    p44P80:42.7, plannedP80:46, gap:-3.3,
+    exposedTeu:0, exposure:0,
+    status:"watch", statusLabel:"Watch",
+    subtitle:"MSC LION & CMA CGM FAL2 Suez returns announced — not yet effective.",
+    actionStatus:null,
+    hubs:[], routingSigs:[
+      {label:"MSC LION",     note:"Suez return announced — effective Jun 2026",carrier:"MSC",     type:"announced"},
+      {label:"CMA CGM FAL2", note:"Suez return announced — effective date TBC", carrier:"CMA CGM",type:"announced"}
+    ],
+    carriers:[
+      {name:"Maersk Line",teu:1417,alloc:50.9,p80:38,median:31.2,routing:"cape",freight:1980,congested:false},
+      {name:"Evergreen",  teu:547, alloc:19.6,p80:49,median:40.2,routing:"cape",freight:1875,congested:false},
+      {name:"MSC",        teu:410, alloc:14.7,p80:48,median:39.4,routing:"cape",freight:1980,congested:false,routeFlag:true},
+      {name:"CMA CGM",    teu:410, alloc:14.7,p80:45,median:36.9,routing:"cape",freight:1865,congested:false,routeFlag:true}
+    ]
+  },
+  jakarta_de:{
+    name:"Jakarta Region → Germany", market:"Asia → Europe",
+    totalTeu:987, mayTeu:0, junTeu:0,
+    p44P80:41.9, plannedP80:43, gap:-1.1,
+    exposedTeu:0, exposure:0,
+    status:"watch", statusLabel:"Watch",
+    subtitle:"MSC LION Suez return announced — not yet effective.",
+    actionStatus:null,
+    hubs:[], routingSigs:[
+      {label:"MSC LION",note:"Suez return announced — effective Jun 2026",carrier:"MSC",type:"announced"}
+    ],
+    carriers:[
+      {name:"Maersk Line", teu:329,alloc:33.3,p80:35,median:28.7,routing:"cape",freight:1950,congested:false},
+      {name:"Hapag Lloyd", teu:282,alloc:28.6,p80:41,median:33.6,routing:"cape",freight:1950,congested:false},
+      {name:"Evergreen",   teu:235,alloc:23.8,p80:47,median:38.5,routing:"cape",freight:1875,congested:false},
+      {name:"MSC",         teu:141,alloc:14.3,p80:51,median:41.8,routing:"cape",freight:2105,congested:false,routeFlag:true}
+    ]
+  },
+  pk_it:{
+    name:"Pakistan → Italy", market:"South Asia → Europe",
+    totalTeu:167, mayTeu:0, junTeu:0,
+    p44P80:49.5, plannedP80:48, gap:1.5,
+    exposedTeu:97, exposure:0,
+    status:"watch", statusLabel:"Watch",
+    subtitle:"Salalah congestion (YELLOW, worsening) affecting Hapag Lloyd. Kuehne Nagel avoids.",
+    actionStatus:null,
+    hubs:[{hub:"OMSLL",name:"Salalah",status:"YELLOW",trajectory:"WORSENING",dwell:9,baseline:6.5}],
+    routingSigs:[],
+    carriers:[
+      {name:"Hapag Lloyd",  teu:97,alloc:58.1,p80:47,median:38.5,routing:"suez",freight:1200,congested:true,congestHub:"Salalah"},
+      {name:"Kuehne Nagel", teu:0, alloc:0,   p80:53,median:43.5,routing:"suez",freight:1550,congested:false}
+    ]
+  },
+  pk_us_ec:{
+    name:"Pakistan → US East Coast", market:"South Asia → North America",
+    totalTeu:422, mayTeu:0, junTeu:0,
+    p44P80:47.9, plannedP80:46, gap:1.9,
+    exposedTeu:196, exposure:0,
+    status:"watch", statusLabel:"Watch",
+    subtitle:"Salalah congestion (YELLOW) affecting Maersk. DSV and MSC unaffected.",
+    actionStatus:null,
+    hubs:[{hub:"OMSLL",name:"Salalah",status:"YELLOW",trajectory:"WORSENING",dwell:9,baseline:6.5}],
+    routingSigs:[],
+    carriers:[
+      {name:"Maersk Line",teu:196,alloc:46.4,p80:47,median:38.5,routing:"suez",freight:2514,congested:true,congestHub:"Salalah"},
+      {name:"DSV",         teu:113,alloc:26.8,p80:44,median:36.1,routing:"suez",freight:2838,congested:false},
+      {name:"MSC",         teu:101,alloc:23.9,p80:49,median:40.2,routing:"suez",freight:2529,congested:false},
+      {name:"CMA CGM",     teu:12, alloc:2.8, p80:50,median:41.0,routing:"suez",freight:2875,congested:false}
+    ]
+  },
+  kh_us_ec:{
+    name:"Cambodia → US East Coast", market:"Asia → North America",
+    totalTeu:174, mayTeu:0, junTeu:0,
+    p44P80:56.2, plannedP80:59, gap:-2.8,
+    exposedTeu:0, exposure:0,
+    status:"ok", statusLabel:"On track",
+    subtitle:null, actionStatus:null,
+    hubs:[], routingSigs:[],
+    carriers:[
+      {name:"MSC",        teu:129,alloc:74.1,p80:58,median:47,routing:"cape",freight:3200,congested:false},
+      {name:"Maersk Line",teu:45, alloc:25.9,p80:51,median:42,routing:"cape",freight:3150,congested:false}
+    ]
+  },
+  vn_de:{
+    name:"Vietnam → Germany", market:"Asia → Europe",
+    totalTeu:1240, mayTeu:0, junTeu:0,
+    p44P80:38.2, plannedP80:42, gap:-3.8,
+    exposedTeu:0, exposure:0,
+    status:"ok", statusLabel:"On track",
+    subtitle:null, actionStatus:null,
+    hubs:[], routingSigs:[],
+    carriers:[
+      {name:"CMA CGM",    teu:620,alloc:50,p80:37,median:30,routing:"cape",freight:1780,congested:false},
+      {name:"Hapag Lloyd",teu:372,alloc:30,p80:41,median:33,routing:"cape",freight:1820,congested:false},
+      {name:"MSC",        teu:248,alloc:20,p80:42,median:35,routing:"cape",freight:1900,congested:false}
+    ]
+  },
+  cn_de:{
+    name:"China → Germany", market:"Northeast Asia → Europe",
+    totalTeu:3200, mayTeu:0, junTeu:0,
+    p44P80:29.8, plannedP80:33, gap:-3.2,
+    exposedTeu:0, exposure:0,
+    status:"ok", statusLabel:"On track",
+    subtitle:null, actionStatus:null,
+    hubs:[], routingSigs:[],
+    carriers:[
+      {name:"Maersk Line",teu:1280,alloc:40,p80:29,median:23,routing:"cape",freight:1650,congested:false},
+      {name:"MSC",        teu:960, alloc:30,p80:31,median:25,routing:"cape",freight:1720,congested:false},
+      {name:"Evergreen",  teu:640, alloc:20,p80:30,median:24,routing:"cape",freight:1580,congested:false},
+      {name:"CMA CGM",    teu:320, alloc:10,p80:32,median:26,routing:"cape",freight:1690,congested:false}
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SMALL SHARED COMPONENTS
+═══════════════════════════════════════════════════════════════════════ */
+function Tag({type, label}){
+  return <span className={`tag ${type}`}>{label}</span>;
+}
+
+function GapBadge({gap}){
+  const cls = Math.abs(gap) > 7 ? "gap-danger" : Math.abs(gap) > 3 ? "gap-warn" : "";
+  return <span className={cls}>{gap > 0 ? "+" : ""}{gap.toFixed(1)}d</span>;
+}
+
+function SigDots({d}){
+  const hasDots = d.hubs.length > 0 || d.routingSigs.length > 0;
+  if(!hasDots) return <span className="sig-dots"><span className="sig-dot none" title="No active signals"/></span>;
+  return (
+    <span className="sig-dots">
+      {d.hubs.map((h,i)=>(
+        <span key={i} className={`sig-dot ${h.status==="RED"?"crit":"warn"}`}
+          title={`Port congestion — ${h.name} (${h.status})`}/>
+      ))}
+      {d.routingSigs.map((r,i)=>(
+        <span key={i} className="sig-dot route"
+          title={`Routing change — ${r.label} (${r.carrier}): ${r.note}`}/>
+      ))}
+    </span>
+  );
+}
+
+const DIST_SEG = [
+  {key:"DOE14+",  bg:"#c7caf7",fg:"#3836d4",label:"14d+ early"},
+  {key:"DOE7-14", bg:"#e8ebff",fg:"#5f5cff",label:"7-14d early"},
+  {key:"DOE1-7",  bg:"#047857",fg:"#fff",   label:"1-7d early (sweet spot)"},
+  {key:"OnTime",  bg:"#e5e7eb",fg:"#374151", label:"On time"},
+  {key:"DOL1-7",  bg:"#fef3c7",fg:"#ba7500", label:"1-7d late"},
+  {key:"DOL7-14", bg:"#fef2f2",fg:"#b91c1c", label:"7-14d late"},
+  {key:"DOL14+",  bg:"#b91c1c",fg:"#fff",    label:"14d+ late"}
+];
+function DistBar({dist, showLabel}){
+  return (
+    <div>
+      <div className="dist-bar">
+        {DIST_SEG.map(seg=>{
+          const pct = dist[seg.key]||0;
+          if(!pct) return null;
+          return (
+            <div key={seg.key} style={{width:`${pct}%`,background:seg.bg,display:"flex",alignItems:"center",justifyContent:"center"}}
+              title={`${seg.label}: ${pct}%`}>
+              {pct > 8 && <span style={{fontSize:9,color:seg.fg,fontWeight:700}}>{Math.round(pct)}%</span>}
+            </div>
+          );
+        })}
+      </div>
+      {showLabel && <div style={{display:"flex",justifyContent:"space-between",fontSize:9,color:"var(--color-text-tertiary)",marginTop:3}}><span>← early</span><span>late →</span></div>}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════════════════════════ */
+const SIDEBAR_SVG = `<svg width="56" height="100%" viewBox="0 0 56 1080" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block">
+<g clip-path="url(#clip0_26239_41012)">
+<rect width="56" height="1080" fill="#0E0C6A"/>
+<g clip-path="url(#clip1_26239_41012)">
+<path d="M40.9897 39.168L42 37.04V26.944L40.9737 24.816L29.6197 16H26.1879L14.9943 24.832L14 26.944V37.072L15.0103 39.184L26.1879 47.984L29.6197 48L40.9897 39.168ZM15.732 25.728L26.9255 16.912C27.0404 16.8165 27.1705 16.7408 27.3104 16.688V27.12C27.1019 27.184 23.8786 29.712 23.0767 30.336L24.0229 31.088L27.3746 28.384H28.433L31.8328 31.088L32.7789 30.32C32.1856 29.872 28.7056 27.168 28.4811 27.104V16.688C28.6317 16.746 28.7723 16.827 28.8981 16.928L40.252 25.744L40.3001 25.792L31.8488 32.608L31.6403 32.768L28.433 35.344H27.3746L24.52 33.008L24.3918 32.912L21.2486 30.32L15.6838 25.776L15.732 25.728ZM26.9095 47.072L15.732 38.272C15.6585 38.2067 15.5889 38.1373 15.5235 38.064L21.3288 33.344L20.3826 32.576L15.1707 36.848V26.928C15.1683 26.9054 15.174 26.8828 15.1867 26.864C15.1867 26.864 17.7045 28.896 20.4307 31.104C21.6976 32.128 23.0126 33.184 24.1672 34.096C25.9152 35.504 27.2463 36.544 27.3265 36.576V47.296C27.175 47.2473 27.0337 47.1713 26.9095 47.072ZM28.4811 36.592C28.5773 36.56 30.2932 35.216 32.4261 33.52C33.6128 32.576 34.9439 31.52 36.1787 30.544C38.6804 28.56 40.8293 26.864 40.8293 26.864C40.8331 26.891 40.8384 26.9177 40.8454 26.944V36.848L35.5052 32.544L34.575 33.296L40.4765 38.048C40.4164 38.121 40.3522 38.1904 40.2841 38.256L28.9141 47.088C28.7935 47.1839 28.6581 47.2595 28.5132 47.312V36.592H28.4811Z" fill="white"/>
+</g>
+<path d="M8 86C8 81.582 11.582 78 16 78H40C44.418 78 48 81.582 48 86V106C48 110.418 44.418 114 40 114H16C11.582 114 8 110.418 8 106V86Z" fill="white" fill-opacity="0.08"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M33.4303 98.4701C33.4744 98.3582 33.6332 98.3582 33.6773 98.4701L34.4908 100.533C34.5043 100.567 34.531 100.594 34.565 100.608L36.6285 101.421C36.7402 101.466 36.7403 101.624 36.6285 101.668L34.565 102.482C34.5311 102.495 34.5043 102.522 34.4908 102.556L33.6773 104.62C33.6332 104.731 33.4745 104.731 33.4303 104.62L32.6168 102.556C32.6033 102.522 32.5757 102.495 32.5416 102.482L30.4791 101.668C30.3672 101.624 30.3672 101.465 30.4791 101.421L32.5416 100.608C32.5757 100.594 32.6033 100.567 32.6168 100.533L33.4303 98.4701ZM25.2076 90.0424C25.4283 89.4829 26.2203 89.4829 26.441 90.0424L27.8482 93.6098C27.9156 93.7804 28.0506 93.9154 28.2213 93.9828L31.7887 95.39C32.3481 95.6107 32.3481 96.4028 31.7887 96.6234L28.2213 98.0297C28.0505 98.0971 27.9156 98.2329 27.8482 98.4037L26.441 101.971C26.2201 102.53 25.4284 102.53 25.2076 101.971L23.8014 98.4037C23.734 98.2329 23.5981 98.0971 23.4273 98.0297L19.8609 96.6234C19.3014 96.4028 19.3014 95.6107 19.8609 95.39L23.4273 93.9828C23.5981 93.9154 23.734 93.7806 23.8014 93.6098L25.2076 90.0424ZM33.4303 87.3832C33.4744 87.2714 33.6332 87.2713 33.6773 87.3832L34.4908 89.4467C34.5043 89.4806 34.5311 89.5074 34.565 89.5209L36.6285 90.3344C36.7403 90.3785 36.7403 90.5373 36.6285 90.5815L34.565 91.3949C34.531 91.4084 34.5043 91.436 34.4908 91.4701L33.6773 93.5326C33.6332 93.6445 33.4744 93.6445 33.4303 93.5326L32.6168 91.4701C32.6033 91.436 32.5757 91.4084 32.5416 91.3949L30.4791 90.5815C30.3672 90.5373 30.3672 90.3785 30.4791 90.3344L32.5416 89.5209C32.5756 89.5075 32.6033 89.4807 32.6168 89.4467L33.4303 87.3832Z" fill="white" fill-opacity="1"/>
+<path d="M33.8333 140.167V141.833H30.5V140.167H33.8333ZM25.5 140.167V145.167H22.1667V140.167H25.5ZM33.8333 146.833V151.833H30.5V146.833H33.8333ZM25.5 150.167V151.833H22.1667V150.167H25.5ZM35.5 138.5H28.8333V143.5H35.5V138.5ZM27.1667 138.5H20.5V146.833H27.1667V138.5ZM35.5 145.167H28.8333V153.5H35.5V145.167ZM27.1667 148.5H20.5V153.5H27.1667V148.5Z" fill="white" fill-opacity="0.6"/>
+<path d="M31.8916 186.942C33.0333 187.717 33.8333 188.767 33.8333 190.167V192.667H37.1666V190.167C37.1666 188.35 34.1916 187.275 31.8916 186.942Z" fill="white" fill-opacity="0.6"/>
+<path d="M30.5 186C32.3416 186 33.8333 184.508 33.8333 182.667C33.8333 180.825 32.3416 179.333 30.5 179.333C30.1083 179.333 29.7416 179.417 29.3916 179.533C30.0833 180.392 30.5 181.483 30.5 182.667C30.5 183.85 30.0833 184.942 29.3916 185.8C29.7416 185.917 30.1083 186 30.5 186Z" fill="white" fill-opacity="0.6"/>
+<path d="M25.5 186C27.3416 186 28.8333 184.508 28.8333 182.667C28.8333 180.825 27.3416 179.333 25.5 179.333C23.6583 179.333 22.1666 180.825 22.1666 182.667C22.1666 184.508 23.6583 186 25.5 186ZM25.5 181C26.4166 181 27.1666 181.75 27.1666 182.667C27.1666 183.583 26.4166 184.333 25.5 184.333C24.5833 184.333 23.8333 183.583 23.8333 182.667C23.8333 181.75 24.5833 181 25.5 181Z" fill="white" fill-opacity="0.6"/>
+<path d="M25.5 186.833C23.275 186.833 18.8333 187.95 18.8333 190.167V192.667H32.1666V190.167C32.1666 187.95 27.725 186.833 25.5 186.833ZM30.5 191H20.5V190.175C20.6666 189.575 23.25 188.5 25.5 188.5C27.75 188.5 30.3333 189.575 30.5 190.167V191Z" fill="white" fill-opacity="0.6"/>
+<path d="M33.8333 228.65V221.833C33.8333 219.992 32.3417 218.5 30.5 218.5C28.6583 218.5 27.1667 219.992 27.1667 221.833V230.167C27.1667 231.083 26.4167 231.833 25.5 231.833C24.5833 231.833 23.8333 231.083 23.8333 230.167V223.35C24.8 223 25.5 222.083 25.5 221C25.5 219.617 24.3833 218.5 23 218.5C21.6167 218.5 20.5 219.617 20.5 221C20.5 222.083 21.2 223 22.1667 223.35V230.167C22.1667 232.008 23.6583 233.5 25.5 233.5C27.3417 233.5 28.8333 232.008 28.8333 230.167V221.833C28.8333 220.917 29.5833 220.167 30.5 220.167C31.4167 220.167 32.1667 220.917 32.1667 221.833V228.65C31.2 228.992 30.5 229.908 30.5 231C30.5 232.383 31.6167 233.5 33 233.5C34.3833 233.5 35.5 232.383 35.5 231C35.5 229.917 34.8 229 33.8333 228.65ZM23 221.833C22.5417 221.833 22.1667 221.458 22.1667 221C22.1667 220.542 22.5417 220.167 23 220.167C23.4583 220.167 23.8333 220.542 23.8333 221C23.8333 221.458 23.4583 221.833 23 221.833ZM33 231.833C32.5417 231.833 32.1667 231.458 32.1667 231C32.1667 230.542 32.5417 230.167 33 230.167C33.4583 230.167 33.8333 230.542 33.8333 231C33.8333 231.458 33.4583 231.833 33 231.833Z" fill="white" fill-opacity="0.6"/>
+<path d="M28 261.417C31.1583 261.417 33.975 263.192 35.35 266C33.975 268.808 31.1666 270.583 28 270.583C24.8333 270.583 22.025 268.808 20.65 266C22.025 263.192 24.8416 261.417 28 261.417ZM28 259.75C23.8333 259.75 20.275 262.342 18.8333 266C20.275 269.658 23.8333 272.25 28 272.25C32.1666 272.25 35.725 269.658 37.1666 266C35.725 262.342 32.1666 259.75 28 259.75ZM28 263.917C29.15 263.917 30.0833 264.85 30.0833 266C30.0833 267.15 29.15 268.083 28 268.083C26.85 268.083 25.9166 267.15 25.9166 266C25.9166 264.85 26.85 263.917 28 263.917ZM28 262.25C25.9333 262.25 24.25 263.933 24.25 266C24.25 268.067 25.9333 269.75 28 269.75C30.0666 269.75 31.75 268.067 31.75 266C31.75 263.933 30.0666 262.25 28 262.25Z" fill="white" fill-opacity="0.6"/>
+<path d="M28 297.667C23.4 297.667 19.6667 301.4 19.6667 306C19.6667 310.6 23.4 314.333 28 314.333C32.6 314.333 36.3334 310.6 36.3334 306C36.3334 301.4 32.6 297.667 28 297.667ZM34.6084 305.167H28.8334V299.392C31.8417 299.767 34.2334 302.158 34.6084 305.167ZM21.3334 306C21.3334 302.608 23.8834 299.8 27.1667 299.392V312.608C23.8834 312.2 21.3334 309.392 21.3334 306ZM28.8334 312.608V306.833H34.6084C34.2334 309.842 31.8417 312.233 28.8334 312.608Z" fill="white" fill-opacity="0.6"/>
+<path d="M25.5 350.167H23.8333V344.333H25.5V350.167ZM28.8333 350.167H27.1667V341.833H28.8333V350.167ZM32.1667 350.167H30.5V346.833H32.1667V350.167ZM33.8333 351.833H22.1667V340.167H33.8333V351.833ZM33.8333 338.5H22.1667C21.25 338.5 20.5 339.25 20.5 340.167V351.833C20.5 352.75 21.25 353.5 22.1667 353.5H33.8333C34.75 353.5 35.5 352.75 35.5 351.833V340.167C35.5 339.25 34.75 338.5 33.8333 338.5Z" fill="white" fill-opacity="0.6"/>
+<g clip-path="url(#clip2_26239_41012)">
+<path d="M35.5 381.833C34.1167 381.833 33 382.95 33 384.333C33 384.392 33 384.45 33.0083 384.508L31.3167 385.075C30.7833 384.067 29.8 383.333 28.6333 383.142V381.342C29.7 381.058 30.5 380.083 30.5 378.917C30.5 377.533 29.3833 376.417 28 376.417C26.6167 376.417 25.5 377.533 25.5 378.917C25.5 380.083 26.3 381.058 27.375 381.342V383.142C26.2083 383.333 25.225 384.067 24.6917 385.075L22.9917 384.508C23 384.45 23 384.392 23 384.333C23 382.95 21.8833 381.833 20.5 381.833C19.1167 381.833 18 382.95 18 384.333C18 385.717 19.1167 386.833 20.5 386.833C21.3833 386.833 22.15 386.375 22.6 385.692L24.2917 386.258C24.125 387.333 24.4333 388.475 25.2 389.333L24.025 390.808C23.7083 390.658 23.3667 390.583 23 390.583C21.6167 390.583 20.5 391.7 20.5 393.083C20.5 394.467 21.6167 395.583 23 395.583C24.3833 395.583 25.5 394.467 25.5 393.083C25.5 392.517 25.3167 392 25 391.583L26.175 390.108C27.3083 390.742 28.6917 390.733 29.8167 390.108L30.9917 391.583C30.6833 392 30.5 392.517 30.5 393.083C30.5 394.467 31.6167 395.583 33 395.583C34.3833 395.583 35.5 394.467 35.5 393.083C35.5 391.7 34.3833 390.583 33 390.583C32.6333 390.583 32.2917 390.658 31.975 390.8L30.8 389.325C31.575 388.458 31.875 387.325 31.7083 386.25L33.4 385.683C33.8417 386.367 34.6167 386.825 35.5 386.825C36.8833 386.825 38 385.708 38 384.325C38 382.942 36.8833 381.833 35.5 381.833ZM20.5 385.167C20.0417 385.167 19.6667 384.792 19.6667 384.333C19.6667 383.875 20.0417 383.5 20.5 383.5C20.9583 383.5 21.3333 383.875 21.3333 384.333C21.3333 384.792 20.9583 385.167 20.5 385.167ZM23 393.917C22.5417 393.917 22.1667 393.542 22.1667 393.083C22.1667 392.625 22.5417 392.25 23 392.25C23.4583 392.25 23.8333 392.625 23.8333 393.083C23.8333 393.542 23.4583 393.917 23 393.917ZM27.1667 378.917C27.1667 378.458 27.5417 378.083 28 378.083C28.4583 378.083 28.8333 378.458 28.8333 378.917C28.8333 379.375 28.4583 379.75 28 379.75C27.5417 379.75 27.1667 379.375 27.1667 378.917ZM28 388.917C26.85 388.917 25.9167 387.983 25.9167 386.833C25.9167 385.683 26.85 384.75 28 384.75C29.15 384.75 30.0833 385.683 30.0833 386.833C30.0833 387.983 29.15 388.917 28 388.917ZM33 392.25C33.4583 392.25 33.8333 392.625 33.8333 393.083C33.8333 393.542 33.4583 393.917 33 393.917C32.5417 393.917 32.1667 393.542 32.1667 393.083C32.1667 392.625 32.5417 392.25 33 392.25ZM35.5 385.167C35.0417 385.167 34.6667 384.792 34.6667 384.333C34.6667 383.875 35.0417 383.5 35.5 383.5C35.9583 383.5 36.3333 383.875 36.3333 384.333C36.3333 384.792 35.9583 385.167 35.5 385.167Z" fill="white" fill-opacity="0.6"/>
+</g>
+<path d="M28 417.667C23.4 417.667 19.6667 421.4 19.6667 426C19.6667 430.6 23.4 434.333 28 434.333C32.6 434.333 36.3334 430.6 36.3334 426C36.3334 421.4 32.6 417.667 28 417.667ZM21.3334 426C21.3334 425.492 21.4 424.992 21.5084 424.517L25.4917 428.5V429.333C25.4917 430.25 26.2417 431 27.1584 431V432.608C23.8834 432.192 21.3334 429.392 21.3334 426ZM32.9084 430.5C32.6917 429.825 32.075 429.333 31.325 429.333H30.4917V426.833C30.4917 426.375 30.1167 426 29.6584 426H24.6584V424.333H26.325C26.7834 424.333 27.1584 423.958 27.1584 423.5V421.833H28.825C29.7417 421.833 30.4917 421.083 30.4917 420.167V419.825C32.9334 420.808 34.6667 423.208 34.6667 426C34.6667 427.733 33.9917 429.317 32.9084 430.5Z" fill="white" fill-opacity="0.6"/>
+<path d="M35.5 458.5H20.5C19.5833 458.5 18.8333 459.25 18.8333 460.167V470.167C18.8333 471.083 19.5833 471.833 20.5 471.833H24.6666V473.5H31.3333V471.833H35.5C36.4166 471.833 37.1666 471.083 37.1666 470.167V460.167C37.1666 459.25 36.4166 458.5 35.5 458.5ZM35.5 470.167H20.5V460.167H35.5V470.167ZM33.8333 462.667H24.6666V464.333H33.8333V462.667ZM33.8333 466H24.6666V467.667H33.8333V466ZM23.8333 462.667H22.1666V464.333H23.8333V462.667ZM23.8333 466H22.1666V467.667H23.8333V466Z" fill="white" fill-opacity="0.6"/>
+<path d="M20.1702 504.639C20.1702 500.489 23.3368 497.805 26.8368 497.805C30.1702 497.805 33.2035 500.239 33.4785 504.055H35.4118C35.7868 504.055 35.9702 504.505 35.7035 504.764L32.9618 507.505C32.7952 507.672 32.5368 507.672 32.3702 507.505L29.6285 504.764C29.3702 504.505 29.5535 504.055 29.9202 504.055H31.8035C31.5452 501.339 29.4452 499.472 26.8368 499.472C24.0452 499.472 21.8368 501.614 21.8368 504.639C21.8368 506.589 23.4618 509.172 26.8368 512.255C27.3702 511.764 27.8618 511.289 28.3118 510.83C28.1702 510.547 28.0868 510.23 28.0868 509.897C28.0868 508.747 29.0202 507.814 30.1702 507.814C31.3202 507.814 32.2535 508.747 32.2535 509.897C32.2535 511.047 31.3202 511.972 30.1702 511.972C29.9702 511.972 29.7785 511.947 29.5952 511.889C28.9452 512.572 28.2035 513.272 27.3868 513.989C27.0702 514.264 26.5952 514.264 26.2785 513.989C22.2118 510.405 20.1702 507.289 20.1702 504.639Z" fill="white" fill-opacity="0.6"/>
+<path d="M21.3333 548.5C20.875 548.5 20.5 548.875 20.5 549.333V551.833C20.5 552.75 21.25 553.5 22.1667 553.5H24.6667C25.125 553.5 25.5 553.125 25.5 552.667C25.5 552.208 25.125 551.833 24.6667 551.833H23C22.5417 551.833 22.1667 551.458 22.1667 551V549.333C22.1667 548.875 21.7917 548.5 21.3333 548.5ZM22.1667 541C22.1667 540.542 22.5417 540.167 23 540.167H24.6667C25.125 540.167 25.5 539.792 25.5 539.333C25.5 538.875 25.125 538.5 24.6667 538.5H22.1667C21.25 538.5 20.5 539.25 20.5 540.167V542.667C20.5 543.125 20.875 543.5 21.3333 543.5C21.7917 543.5 22.1667 543.125 22.1667 542.667V541ZM33.8333 538.5H31.3333C30.875 538.5 30.5 538.875 30.5 539.333C30.5 539.792 30.875 540.167 31.3333 540.167H33C33.4583 540.167 33.8333 540.542 33.8333 541V542.667C33.8333 543.125 34.2083 543.5 34.6667 543.5C35.125 543.5 35.5 543.125 35.5 542.667V540.167C35.5 539.25 34.75 538.5 33.8333 538.5ZM33.8333 551C33.8333 551.458 33.4583 551.833 33 551.833H31.3333C30.875 551.833 30.5 552.208 30.5 552.667C30.5 553.125 30.875 553.5 31.3333 553.5H33.8333C34.75 553.5 35.5 552.75 35.5 551.833V549.333C35.5 548.875 35.125 548.5 34.6667 548.5C34.2083 548.5 33.8333 548.875 33.8333 549.333V551ZM28 543.5C26.6167 543.5 25.5 544.617 25.5 546C25.5 547.383 26.6167 548.5 28 548.5C29.3833 548.5 30.5 547.383 30.5 546C30.5 544.617 29.3833 543.5 28 543.5Z" fill="white" fill-opacity="0.6"/>
+<path d="M31.3333 586.833H28.8333C28.375 586.833 28 587.208 28 587.667V590.167C28 590.625 28.375 591 28.8333 591H31.3333C31.7917 591 32.1667 590.625 32.1667 590.167V587.667C32.1667 587.208 31.7917 586.833 31.3333 586.833ZM31.3333 578.5V579.333H24.6667V578.5C24.6667 578.042 24.2917 577.667 23.8333 577.667C23.375 577.667 23 578.042 23 578.5V579.333H22.1667C21.2417 579.333 20.5083 580.083 20.5083 581L20.5 592.667C20.5 593.583 21.2417 594.333 22.1667 594.333H33.8333C34.75 594.333 35.5 593.583 35.5 592.667V581C35.5 580.083 34.75 579.333 33.8333 579.333H33V578.5C33 578.042 32.625 577.667 32.1667 577.667C31.7083 577.667 31.3333 578.042 31.3333 578.5ZM33 592.667H23C22.5417 592.667 22.1667 592.292 22.1667 591.833V583.5H33.8333V591.833C33.8333 592.292 33.4583 592.667 33 592.667Z" fill="white" fill-opacity="0.6"/>
+<path d="M28 935.667C23.4 935.667 19.6667 939.4 19.6667 944C19.6667 948.6 23.4 952.333 28 952.333C32.6 952.333 36.3334 948.6 36.3334 944C36.3334 939.4 32.6 935.667 28 935.667ZM28 950.667C24.325 950.667 21.3334 947.675 21.3334 944C21.3334 940.325 24.325 937.333 28 937.333C31.675 937.333 34.6667 940.325 34.6667 944C34.6667 947.675 31.675 950.667 28 950.667ZM27.1667 947.333H28.8334V949H27.1667V947.333ZM28.5084 939.033C26.7917 938.783 25.275 939.842 24.8167 941.358C24.6667 941.842 25.0334 942.333 25.5417 942.333H25.7084C26.05 942.333 26.325 942.092 26.4417 941.775C26.7084 941.033 27.5 940.525 28.3584 940.708C29.15 940.875 29.7334 941.65 29.6667 942.458C29.5834 943.575 28.3167 943.817 27.625 944.858C27.625 944.867 27.6167 944.867 27.6167 944.875C27.6084 944.892 27.6 944.9 27.5917 944.917C27.5167 945.042 27.4417 945.183 27.3834 945.333C27.375 945.358 27.3584 945.375 27.35 945.4C27.3417 945.417 27.3417 945.433 27.3334 945.458C27.2334 945.742 27.1667 946.083 27.1667 946.5H28.8334C28.8334 946.15 28.925 945.858 29.0667 945.608C29.0834 945.583 29.0917 945.558 29.1084 945.533C29.175 945.417 29.2584 945.308 29.3417 945.208C29.35 945.2 29.3584 945.183 29.3667 945.175C29.45 945.075 29.5417 944.983 29.6417 944.892C30.4417 944.133 31.525 943.517 31.3 941.925C31.1 940.475 29.9584 939.25 28.5084 939.033Z" fill="white" fill-opacity="0.6"/>
+<path d="M34.1935 984.817C34.2268 984.55 34.2518 984.283 34.2518 984C34.2518 983.717 34.2268 983.45 34.1935 983.183L35.9518 981.808C36.1102 981.683 36.1518 981.458 36.0518 981.275L34.3852 978.392C34.3102 978.258 34.1685 978.183 34.0185 978.183C33.9685 978.183 33.9185 978.192 33.8768 978.208L31.8018 979.042C31.3685 978.708 30.9018 978.433 30.3935 978.225L30.0768 976.017C30.0518 975.817 29.8768 975.667 29.6685 975.667H26.3352C26.1268 975.667 25.9518 975.817 25.9268 976.017L25.6102 978.225C25.1018 978.433 24.6352 978.717 24.2018 979.042L22.1268 978.208C22.0768 978.192 22.0268 978.183 21.9768 978.183C21.8352 978.183 21.6935 978.258 21.6185 978.392L19.9518 981.275C19.8435 981.458 19.8935 981.683 20.0518 981.808L21.8102 983.183C21.7768 983.45 21.7518 983.725 21.7518 984C21.7518 984.275 21.7768 984.55 21.8102 984.817L20.0518 986.192C19.8935 986.317 19.8518 986.542 19.9518 986.725L21.6185 989.608C21.6935 989.742 21.8352 989.817 21.9852 989.817C22.0352 989.817 22.0852 989.808 22.1268 989.792L24.2018 988.958C24.6352 989.292 25.1018 989.567 25.6102 989.775L25.9268 991.983C25.9518 992.183 26.1268 992.333 26.3352 992.333H29.6685C29.8768 992.333 30.0518 992.183 30.0768 991.983L30.3935 989.775C30.9018 989.567 31.3685 989.283 31.8018 988.958L33.8768 989.792C33.9268 989.808 33.9768 989.817 34.0268 989.817C34.1685 989.817 34.3102 989.742 34.3852 989.608L36.0518 986.725C36.1518 986.542 36.1102 986.317 35.9518 986.192L34.1935 984.817ZM32.5435 983.392C32.5768 983.65 32.5852 983.825 32.5852 984C32.5852 984.175 32.5685 984.358 32.5435 984.608L32.4268 985.55L33.1685 986.133L34.0685 986.833L33.4852 987.842L32.4268 987.417L31.5602 987.067L30.8102 987.633C30.4518 987.9 30.1102 988.1 29.7685 988.242L28.8852 988.6L28.7518 989.542L28.5852 990.667H27.4185L27.1268 988.6L26.2435 988.242C25.8852 988.092 25.5518 987.9 25.2185 987.65L24.4602 987.067L23.5768 987.425L22.5185 987.85L21.9352 986.842L22.8352 986.142L23.5768 985.558L23.4602 984.617C23.4352 984.358 23.4185 984.167 23.4185 984C23.4185 983.833 23.4352 983.642 23.4602 983.392L23.5768 982.45L22.8352 981.867L21.9352 981.167L22.5185 980.158L23.5768 980.583L24.4435 980.933L25.1935 980.367C25.5518 980.1 25.8935 979.9 26.2352 979.758L27.1185 979.4L27.2518 978.458L27.4185 977.333H28.5768L28.8685 979.4L29.7518 979.758C30.1102 979.908 30.4435 980.1 30.7768 980.35L31.5352 980.933L32.4185 980.575L33.4768 980.15L34.0602 981.158L33.1685 981.867L32.4268 982.45L32.5435 983.392ZM28.0018 980.667C26.1602 980.667 24.6685 982.158 24.6685 984C24.6685 985.842 26.1602 987.333 28.0018 987.333C29.8435 987.333 31.3352 985.842 31.3352 984C31.3352 982.158 29.8435 980.667 28.0018 980.667ZM28.0018 985.667C27.0852 985.667 26.3352 984.917 26.3352 984C26.3352 983.083 27.0852 982.333 28.0018 982.333C28.9185 982.333 29.6685 983.083 29.6685 984C29.6685 984.917 28.9185 985.667 28.0018 985.667Z" fill="white" fill-opacity="0.6"/>
+<mask id="path-32-inside-1_26239_41012" fill="white">
+<path d="M0 1016H56V1080H0V1016Z"/>
+</mask>
+<path d="M0 1016V1017H56V1016V1015H0V1016Z" fill="white" fill-opacity="0.1" mask="url(#path-32-inside-1_26239_41012)"/>
+<circle cx="28" cy="1048" r="18" fill="white" fill-opacity="0.15"/>
+<path d="M18.8172 1044.36V1042.82H26.9408V1044.36H23.7938V1053H21.9643V1044.36H18.8172ZM36.7341 1042.82V1053H35.0934L30.2959 1046.06H30.2113V1053H28.3669V1042.82H30.0174L34.8101 1049.76H34.8995V1042.82H36.7341Z" fill="white" fill-opacity="0.9"/>
+</g>
+<defs>
+<clipPath id="clip0_26239_41012">
+<rect width="56" height="1080" fill="white"/>
+</clipPath>
+<clipPath id="clip1_26239_41012">
+<rect width="28" height="32" fill="white" transform="translate(14 16)"/>
+</clipPath>
+<clipPath id="clip2_26239_41012">
+<rect width="20" height="20" fill="white" transform="translate(18 376)"/>
+</clipPath>
+</defs>
+</svg>`;
+
+function Sidebar(){
+  return <aside className="sidebar" dangerouslySetInnerHTML={{__html:SIDEBAR_SVG}}/>;
+}
+
+/* Sub-nav removed — Movement uses direct deep-linking, no secondary sidebar */
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ALL LANES (L1)
+═══════════════════════════════════════════════════════════════════════ */
+function AllLanes({onLane}){
+  const [showWatch, setShowWatch] = useState(true);
+  const [showOk, setShowOk] = useState(false);
+
+  const action = Object.entries(LANES).filter(([,d])=>d.status==="action");
+  const watch  = Object.entries(LANES).filter(([,d])=>d.status==="watch");
+  const ok     = Object.entries(LANES).filter(([,d])=>d.status==="ok");
+
+  const actionTeu    = action.reduce((s,[,d])=>s+d.totalTeu,0);
+  const watchTeu     = watch.reduce((s,[,d])=>s+d.totalTeu,0);
+  const okTeu        = ok.reduce((s,[,d])=>s+d.totalTeu,0);
+  const totalExp     = action.reduce((s,[,d])=>s+d.exposure,0);
+
+  const total  = actionTeu + watchTeu + okTeu;
+  const mayTeu = action.reduce((s,[,d])=>s+d.mayTeu,0);
+  const junTeu = action.reduce((s,[,d])=>s+d.junTeu,0);
+
+  return (
+    <div>
+      {/* 3 impact KPI cards — d44-TMS snapshot card pattern */}
+      <div className="kpi-row">
+
+        {/* Card 1 — Estimated excess cost */}
+        <div className="kpi-v2">
+          <div className="kpi-v2-head">
+            <div className="kpi-v2-head-left">
+              <div className="kpi-v2-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--color-primary-main)"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+              </div>
+              <span className="kpi-v2-label">Estimated excess cost</span>
+            </div>
+            <div className="kpi-v2-menu">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </div>
+          </div>
+          <div className="kpi-v2-foot">
+            <div className="kpi-v2-num">
+              <span className="kpi-v2-value">${(totalExp/1000).toFixed(0)}k</span>
+              <span className="kpi-v2-unit">if untreated</span>
+            </div>
+            <div className="kpi-v2-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              {action.length} action lane{action.length!==1?"s":""}
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2 — TEU at risk */}
+        <div className="kpi-v2">
+          <div className="kpi-v2-head">
+            <div className="kpi-v2-head-left">
+              <div className="kpi-v2-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--color-primary-main)"><path d="M20 7h-4V5l-2-2h-4L8 5v2H4c-1.1 0-2 .9-2 2v5c0 .75.4 1.38 1 1.73V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-3.28c.59-.35 1-.98 1-1.72V9c0-1.1-.9-2-2-2zm-8-2h2l1 1v1h-4V6l1-1zm-6 4h16v5h-5v-3H9v3H4V9zm9 5h-2v-2h2v2zm4 5H7v-3h10v3z"/></svg>
+              </div>
+              <span className="kpi-v2-label">TEU at risk</span>
+            </div>
+            <div className="kpi-v2-menu">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </div>
+          </div>
+          <div className="kpi-v2-foot">
+            <div className="kpi-v2-num">
+              <span className="kpi-v2-value">{actionTeu.toLocaleString()}</span>
+              <span className="kpi-v2-unit">TEU</span>
+            </div>
+            <div className="kpi-v2-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              {Math.round(actionTeu/total*100)}% of fleet
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3 — Escalated this cycle */}
+        <div className="kpi-v2">
+          <div className="kpi-v2-head">
+            <div className="kpi-v2-head-left">
+              <div className="kpi-v2-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--color-primary-main)"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg>
+              </div>
+              <span className="kpi-v2-label">Escalated this cycle</span>
+            </div>
+            <div className="kpi-v2-menu">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </div>
+          </div>
+          <div className="kpi-v2-foot">
+            <div className="kpi-v2-num">
+              <span className="kpi-v2-value">{action.length}</span>
+              <span className="kpi-v2-unit">lane{action.length!==1?"s":""}</span>
+            </div>
+            <div className="kpi-v2-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14l5-5 5 5H7z"/></svg>
+              moved to action
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+
+      {/* Signal legend */}
+      <div className="sig-legend">
+        <span className="sig-legend-label">Signals key</span>
+        <div className="sig-leg-item"><div className="leg-dot danger"/><span>Port congestion — critical (RED)</span></div>
+        <div className="sig-leg-item"><div className="leg-dot warn"/><span>Port congestion — elevated (YELLOW)</span></div>
+        <div className="sig-leg-item"><div className="leg-dot route"/><span>Carrier routing change (Suez/Cape)</span></div>
+      </div>
+
+      {/* ── Action section ── */}
+      <div className="ps-section">
+        <div className="ps-section-label">
+          <span style={{width:8,height:8,borderRadius:"50%",background:"var(--danger-t)",flexShrink:0,display:"inline-block"}}/>
+          Requires action
+          <span className="ps-section-count" style={{background:"var(--danger-bg)",color:"var(--danger-t)"}}>{action.length}</span>
+          <span style={{marginLeft:4,fontWeight:400,letterSpacing:0,textTransform:"none",color:"var(--text-3)",fontSize:12}}>{(actionTeu).toLocaleString()} TEU · ${(totalExp/1000).toFixed(0)}k exposure</span>
+        </div>
+        {action.map(([id,d])=>(
+          <div key={id} className="ps-action-card" onClick={()=>onLane(id)}>
+            <div className="ps-card-top">
+              <div style={{flex:1,minWidth:0}}>
+                <div className="ps-card-name">{d.name}</div>
+                <div className="ps-card-sub">{d.market}</div>
+              </div>
+              <div className="ps-card-metrics">
+                <div className="ps-metric">
+                  <div className="ml">P80 gap</div>
+                  <div className="mv" style={{color:Math.abs(d.gap)>7?"var(--danger-t)":"var(--warn-t)"}}>{d.gap>0?"+":""}{d.gap.toFixed(1)}d</div>
+                </div>
+                <div className="ps-metric">
+                  <div className="ml">TEU</div>
+                  <div className="mv">{(d.mayTeu+d.junTeu||d.totalTeu).toLocaleString()}</div>
+                </div>
+                {d.exposure>0&&<div className="ps-metric">
+                  <div className="ml">Exposure</div>
+                  <div className="mv" style={{color:"var(--danger-t)"}}>${(d.exposure/1000).toFixed(0)}k</div>
+                </div>}
+              </div>
+            </div>
+            {d.subtitle&&(
+              <div className="ps-card-rec">
+                <div style={{width:26,height:26,borderRadius:"50%",background:"var(--primary)",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1}}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+                </div>
+                <div>
+                  <div className="ps-rec-label">Recommended action</div>
+                  <div className="ps-rec-text">{d.subtitle}</div>
+                </div>
+              </div>
+            )}
+            <div className="ps-card-footer">
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <SigDots d={d}/>
+                {d.hubs.length>0&&<span style={{fontSize:12,color:"var(--text-3)"}}>{d.hubs.map(h=>h.name).join(", ")}</span>}
+              </div>
+              <button className="ps-view-btn">
+                View lane
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Watch section ── */}
+      <div className="ps-section">
+        <div className="ps-section-label">
+          <span style={{width:8,height:8,borderRadius:"50%",background:"var(--warn-t)",flexShrink:0,display:"inline-block"}}/>
+          On watch
+          <span className="ps-section-count" style={{background:"var(--warn-bg)",color:"var(--warn-t)"}}>{watch.length}</span>
+          <span style={{marginLeft:4,fontWeight:400,letterSpacing:0,textTransform:"none",color:"var(--text-3)",fontSize:12}}>{watchTeu.toLocaleString()} TEU · active signals, not yet at threshold</span>
+        </div>
+        <div className="ps-watch-grid">
+          {watch.map(([id,d])=>(
+            <div key={id} className="ps-watch-card" onClick={()=>onLane(id)}>
+              <div className="ps-watch-top">
+                <div>
+                  <div className="ps-card-name">{d.name}</div>
+                  <div className="ps-card-sub">{d.market}</div>
+                </div>
+                <Tag type={d.status} label={d.statusLabel}/>
+              </div>
+              <div className="ps-watch-metrics">
+                <div className="ps-watch-metric">
+                  <div className="wl">P80 gap</div>
+                  <div className="wv"><GapBadge gap={d.gap}/></div>
+                </div>
+                <div className="ps-watch-metric">
+                  <div className="wl">TEU</div>
+                  <div className="wv">{d.totalTeu.toLocaleString()}</div>
+                </div>
+                <div className="ps-watch-metric">
+                  <div className="wl">Signals</div>
+                  <div className="wv" style={{paddingTop:3}}><SigDots d={d}/></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── On track section ── */}
+      <div className="ps-section">
+        <div className="ps-section-label">
+          <span style={{width:8,height:8,borderRadius:"50%",background:"var(--success-t)",flexShrink:0,display:"inline-block"}}/>
+          On track
+          <span className="ps-section-count" style={{background:"var(--success-bg)",color:"var(--success-t)"}}>{ok.length}</span>
+          <span style={{marginLeft:4,fontWeight:400,letterSpacing:0,textTransform:"none",color:"var(--text-3)",fontSize:12}}>{okTeu.toLocaleString()} TEU · no disruptions</span>
+          <button className="ps-show-toggle" onClick={e=>{e.stopPropagation();setShowOk(v=>!v)}}>{showOk?"Hide":"Show all"}</button>
+        </div>
+        {showOk&&(
+          <div className="ps-ok-list">
+            {ok.map(([id,d])=>(
+              <div key={id} className="ps-ok-item" onClick={()=>onLane(id)}>
+                <div>
+                  <div className="ps-ok-name">{d.name}</div>
+                  <div className="ps-ok-meta">{d.market} · {d.totalTeu.toLocaleString()} TEU</div>
+                </div>
+                <div style={{display:"flex",alignItems:"center",gap:14}}>
+                  <div style={{textAlign:"right"}}>
+                    <div style={{fontSize:12,color:"var(--text-3)",lineHeight:"18px"}}>P80 gap</div>
+                    <div style={{fontSize:14,fontWeight:600}}><GapBadge gap={d.gap}/></div>
+                  </div>
+                  <Tag type="ok" label="On track"/>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RISK SNAPSHOT (EXEC)
+═══════════════════════════════════════════════════════════════════════ */
+function RiskSnapshot({onLane}){
+  const action = Object.entries(LANES).filter(([,d])=>d.status==="action");
+  const watch  = Object.entries(LANES).filter(([,d])=>d.status==="watch");
+  const ok     = Object.entries(LANES).filter(([,d])=>d.status==="ok");
+
+  const actionTeu = action.reduce((s,[,d])=>s+d.totalTeu,0);
+  const watchTeu  = watch.reduce((s,[,d])=>s+d.totalTeu,0);
+  const okTeu     = ok.reduce((s,[,d])=>s+d.totalTeu,0);
+  const total     = actionTeu+watchTeu+okTeu;
+  const totalExp  = action.reduce((s,[,d])=>s+d.exposure,0);
+  const mayTeu    = action.reduce((s,[,d])=>s+d.mayTeu,0);
+  const junTeu    = action.reduce((s,[,d])=>s+d.junTeu,0);
+
+  const hPct = Math.round(actionTeu/total*100);
+  const mPct = Math.round(watchTeu/total*100);
+  const lPct = 100-hPct-mPct;
+
+  return (
+    <div>
+      {/* KPI cards */}
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <div className="cl">Estimated excess cost</div>
+          <div className="cv danger">${(totalExp/1000).toFixed(0)}k</div>
+          <div className="cs">if no action taken on {action.length} lane{action.length!==1?"s":""}</div>
+        </div>
+        <div className="kpi-card">
+          <div className="cl">TEU at risk</div>
+          <div className="cv warn">{actionTeu.toLocaleString()}</div>
+          <div className="cs">across {action.length} lanes requiring action</div>
+        </div>
+        <div className="kpi-card">
+          <div className="cl">Escalated this cycle</div>
+          <div className="cv danger">↑ {action.length}</div>
+          <div className="cs">{action.length} lane{action.length!==1?"s":""} moved to action since last review</div>
+        </div>
+      </div>
+
+      {/* TEU distribution */}
+      <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:".05em",color:"var(--text-3)",marginBottom:8}}>
+        Fleet TEU distribution
+      </div>
+      <div className="teu-bar">
+        {hPct>0 && <div className="teu-seg action" style={{width:`${hPct}%`}}>{actionTeu.toLocaleString()} · action</div>}
+        {mPct>0 && <div className="teu-seg watch"  style={{width:`${mPct}%`}}>{watchTeu.toLocaleString()} · watch</div>}
+        {lPct>0 && <div className="teu-seg ok"    style={{width:`${lPct}%`}}>{okTeu.toLocaleString()} · on track</div>}
+      </div>
+      <div style={{display:"flex",gap:16,fontSize:11,color:"var(--text-3)",marginBottom:20}}>
+        <span>{hPct}% action</span><span>{mPct}% watch</span><span>{lPct}% on track</span>
+      </div>
+
+      {/* Departure horizon */}
+      {mayTeu+junTeu>0 && (
+        <div style={{marginBottom:20}}>
+          <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:".05em",color:"var(--text-3)",marginBottom:8}}>
+            At-risk TEU by departure month
+          </div>
+          <div className="horizon-bar">
+            <div className="hz-seg may" style={{width:`${Math.round(mayTeu/(mayTeu+junTeu)*100)}%`}}>May · {mayTeu}</div>
+            <div className="hz-seg jun" style={{width:`${Math.round(junTeu/(mayTeu+junTeu)*100)}%`}}>Jun · {junTeu}</div>
+          </div>
+          <div style={{fontSize:11,color:"var(--warn-t)",marginTop:5,fontWeight:500}}>
+            ⚠ May sailings begin within 2 weeks — action required before booking cut-off
+          </div>
+        </div>
+      )}
+
+      {/* Action lane cards */}
+      <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:".05em",color:"var(--text-3)",marginBottom:10}}>
+        Lanes requiring action
+      </div>
+      <div className="action-cards">
+        {action.map(([id,d])=>(
+          <div key={id} className="action-card" onClick={()=>onLane(id)}>
+            <div className="ac-header">
+              <div className="ac-name">{d.name}</div>
+              <Tag type="action" label={d.hubs.length>0?"congestion":"routing"}/>
+            </div>
+            <div className="ac-metrics">
+              <div>
+                <div className="ac-ml">TEU</div>
+                <div className="ac-mv">{d.totalTeu}</div>
+              </div>
+              <div>
+                <div className="ac-ml">Exposure</div>
+                <div className="ac-mv danger">${(d.exposure/1000).toFixed(0)}k</div>
+              </div>
+              <div>
+                <div className="ac-ml">Gap</div>
+                <div className={`ac-mv ${Math.abs(d.gap)>5?"danger":""}`}>{d.gap>0?"+":""}{d.gap.toFixed(1)}d</div>
+              </div>
+            </div>
+            <div className={`ac-status ${d.actionStatus==="Shift recommended"||d.actionStatus==="Shift reduces gap"?"pos":"review"}`}>
+              {d.actionStatus==="Shift recommended"||d.actionStatus==="Shift reduces gap"?"✓ ":"⚠ "}{d.actionStatus}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Watch list */}
+      <div style={{background:"var(--surface)",border:"1px solid var(--bd)",borderRadius:8,padding:"14px 16px",marginBottom:12}}>
+        <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:".05em",color:"var(--text-3)",marginBottom:10}}>
+          Lanes on watch ({watch.length}) — {watchTeu.toLocaleString()} TEU
+        </div>
+        {watch.map(([id,d])=>(
+          <div key={id} className="watch-list-item" onClick={()=>onLane(id)}>
+            <span className="wli-name">{d.name}</span>
+            <span className="wli-meta">
+              {d.hubs.map(h=>h.name+" congestion").join(", ")}
+              {d.routingSigs.length>0&&`${d.hubs.length?", ":""}routing announced`}
+              {" · "}{d.totalTeu.toLocaleString()} TEU
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* On track note */}
+      <div style={{fontSize:12,color:"var(--text-3)",padding:"4px 0"}}>
+        {ok.length} lanes on track ({okTeu.toLocaleString()} TEU) — no action required.
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LANE DETAIL (L2)
+═══════════════════════════════════════════════════════════════════════ */
+function LaneDetail({slug}){
+  const d = LANES[slug];
+  const [scnIdx, setScnIdx] = useState(0);
+  const [cScnIdx, setCScnIdx] = useState(0);
+
+  if(!d) return <div style={{padding:40,color:"var(--text-3)"}}>Lane not found.</div>;
+
+  const hasAlloc   = d.scenarios && d.scenarios.length > 0;
+  const hasCongest = d.congScenarios && d.congScenarios.length > 0;
+
+  const recText = {
+    "Shift reduces gap": "Shift TEU allocation from Evergreen toward MSC. Evergreen's Suez route (P80: 28d) arrives ~16 days ahead of your Planned P80 of 44d, generating excess demurrage and storage costs. Moving volume to MSC (P80: 44d, Cape) closes the gap and reduces landed cost by up to $127k.",
+    "Shift recommended": "Shift TEU allocation away from MSC toward Maersk. MSC routes via Le Havre, which is in RED congestion status — adding an estimated +5d dwell. Maersk routes via London Gateway, which is unaffected. Shifting 30–45% away from MSC reduces the gap from +6d to within target."
+  };
+
+  return (
+    <div>
+      {/* Header card */}
+      <div className="ld-header">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:14}}>
+          <div>
+            <div className="ld-title">{d.name}</div>
+            <div className="ld-meta">{d.market} · CFA April 2026 · {d.totalTeu.toLocaleString()} TEU</div>
+          </div>
+          <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+            <Tag type={d.status} label={d.statusLabel}/>
+            {(d.routingSigs.length>0||d.hubs.length>0) && (
+              <span className="synthetic">⚠ Includes announced routing signals</span>
+            )}
+          </div>
+        </div>
+        <div className="ld-metrics">
+          <div className="ld-m">
+            <div className="ml">P44 Est. P80</div>
+            <div className="mv">{d.p44P80}d</div>
+            <div className="md info">Market 80th pct.</div>
+          </div>
+          <div className="ld-m">
+            <div className="ml">Planned P80</div>
+            <div className="mv">{d.plannedP80}d</div>
+            <div className="md" style={{color:"var(--text-3)"}}>Your ERP target</div>
+          </div>
+          <div className="ld-m">
+            <div className="ml">Gap</div>
+            <div className="mv"><GapBadge gap={d.gap}/></div>
+            <div className={`md ${d.gap>0?"danger":"success"}`}>
+              {d.gap>0?"Market slower than planned — lateness risk":"Market faster than planned — earliness / demurrage risk"}
+            </div>
+          </div>
+          {d.mayTeu+d.junTeu>0 && (
+            <div className="ld-m">
+              <div className="ml">Departure horizon</div>
+              <div style={{fontSize:14,marginTop:4,color:"var(--text-2)"}}>
+                May: <strong>{d.mayTeu}</strong> · Jun: <strong>{d.junTeu}</strong>
+              </div>
+              <div className="md" style={{color:"var(--text-3)"}}>TEU with imminent sailings</div>
+            </div>
+          )}
+          {d.exposure>0 && (
+            <div className="ld-m">
+              <div className="ml">Estimated excess cost</div>
+              <div className="mv" style={{color:"var(--danger-t)"}}>${(d.exposure/1000).toFixed(0)}k</div>
+              <div className="md danger">if no action taken</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Recommended action */}
+      {d.actionStatus && recText[d.actionStatus] && (
+        <div className="rec-box">
+          <div className="rec-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+          <div>
+            <div className="rec-label">Recommended action</div>
+            <div className="rec-text">{recText[d.actionStatus]}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Active signals */}
+      {(d.hubs.length>0||d.routingSigs.length>0) && (
+        <div>
+          <div className="sec-hdr">Active signals</div>
+          {d.hubs.map((h,i)=>(
+            <div key={i} className={`sig-card ${h.status==="RED"?"danger":"warn"}`}>
+              <div className="sc-type">Port Congestion — {h.status} · {h.trajectory}</div>
+              <p><strong>{h.name}</strong> dwell is currently <strong>{h.dwell}d</strong> vs. baseline <strong>{h.baseline}d</strong> (+{(h.dwell-h.baseline).toFixed(1)}d overshoot). Trajectory: {h.trajectory.toLowerCase()}.</p>
+              <p>Carriers transiting {h.name} on this lane: <strong>{d.carriers.filter(c=>c.congested).map(c=>c.name).join(", ")||"see carrier table"}</strong>. Unaffected carriers: <strong>{d.carriers.filter(c=>!c.congested).map(c=>c.name).join(", ")||"none"}</strong>.</p>
+            </div>
+          ))}
+          {d.routingSigs.map((r,i)=>(
+            <div key={i} className={`sig-card ${r.type==="effective"?"danger":"route"}`}>
+              <div className="sc-type">Routing Change — {r.type==="effective"?"Effective now":"Announced, not yet effective"}</div>
+              <p><strong>{r.carrier} ({r.label})</strong> — {r.note}.</p>
+              {r.note.includes("Suez")&&(
+                <p>Suez routing reduces transit time by approximately <strong>8–12 days</strong> vs. Cape of Good Hope. {r.type==="effective"
+                  ?"This is now reflected in the P44 Est. P80 above."
+                  :"This is not yet reflected in the P44 estimate — impact will materialise when effective."}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Allocation scenarios */}
+      {hasAlloc && (
+        <div>
+          <div className="sec-hdr">Allocation scenarios — routing optimisation</div>
+          <div className="scn-tabs">
+            {d.scenarios.map((s,i)=>(
+              <button key={i} className={`scn-tab ${scnIdx===i?"active":""}`} onClick={()=>setScnIdx(i)}>{s.name}</button>
+            ))}
+          </div>
+          <div className="scn-panel">
+            <div className="scn-panel-hdr">
+              <span className="ph-title">{d.scenarios[scnIdx].name}</span>
+              <span className="ph-meta">
+                <span>Lane LT: <strong>{d.scenarios[scnIdx].lt}d</strong></span>
+                <span>vs Planned: <GapBadge gap={d.scenarios[scnIdx].vsSap}/></span>
+                <span>Total cost: <strong>${(d.scenarios[scnIdx].cost/1000).toFixed(0)}k</strong></span>
+              </span>
+            </div>
+            <div className="scn-body">
+              <div style={{fontSize:12,fontWeight:600,color:"var(--text-2)",marginBottom:8}}>Delivery distribution (Days of Earliness / Lateness)</div>
+              <DistBar dist={d.scenarios[scnIdx].dist} showLabel={true}/>
+              <div className="dist-legend">
+                {DIST_SEG.map((s,i)=>(
+                  <div key={i} className="dl-item">
+                    <div className="dl-swatch" style={{background:s.bg,border:s.bg==="#e5e7eb"?"1px solid var(--bd-strong)":"none"}}/>
+                    <span>{s.label}</span>
+                  </div>
+                ))}
+              </div>
+              {scnIdx>0 && (
+                <div className="scn-savings">
+                  ✓ vs current allocation: saves ${Math.round((d.scenarios[0].cost-d.scenarios[scnIdx].cost)/1000)}k total landed cost
+                  · gap closes {(Math.abs(d.scenarios[scnIdx].vsSap)-Math.abs(d.scenarios[0].vsSap)).toFixed(1) < 0
+                    ? `by ${(Math.abs(d.scenarios[0].vsSap)-Math.abs(d.scenarios[scnIdx].vsSap)).toFixed(1)}d`
+                    : "slightly"}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Congestion scenarios */}
+      {hasCongest && (
+        <div>
+          <div className="sec-hdr">Congestion scenarios — {d.hubs[0]?.name}</div>
+          <div className="scn-tabs">
+            {d.congScenarios.map((s,i)=>(
+              <button key={i} className={`scn-tab ${cScnIdx===i?"active":""}`} onClick={()=>setCScnIdx(i)}>{s.name}</button>
+            ))}
+          </div>
+          <div className="scn-panel">
+            <div className="scn-panel-hdr">
+              <span className="ph-title">{d.congScenarios[cScnIdx].name}</span>
+              <span className="ph-meta">
+                <span>Lane LT: <strong>{d.congScenarios[cScnIdx].lt}d</strong></span>
+                <span>vs Planned: <GapBadge gap={d.congScenarios[cScnIdx].vsSap}/></span>
+                <span>Total cost: <strong>${(d.congScenarios[cScnIdx].cost/1000).toFixed(0)}k</strong></span>
+              </span>
+            </div>
+            <div className="scn-body">
+              <div style={{fontSize:13,color:"var(--text-2)",lineHeight:1.7}}>
+                {d.congScenarios[cScnIdx].rec}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Carrier detail table */}
+      <div className="sec-hdr">Carrier detail</div>
+      <div className="carrier-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Carrier</th>
+              <th className="r">Alloc.</th>
+              <th className="r">TEU</th>
+              <th className="r">P80</th>
+              <th className="r">Median</th>
+              <th>Routing</th>
+              <th className="r">Freight HC40</th>
+              <th>Signal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {d.carriers.map((c,i)=>(
+              <tr key={i} style={c.congested?{background:"var(--danger-bg)"}:c.routeFlag?{background:"var(--route-bg)"}:{}}>
+                <td style={{fontWeight:600}}>{c.name}</td>
+                <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.alloc>0?`${c.alloc.toFixed(1)}%`:<span style={{color:"var(--text-dis)"}}>0%</span>}</td>
+                <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.teu>0?c.teu:<span style={{color:"var(--text-dis)"}}>0</span>}</td>
+                <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.p80}d</td>
+                <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.median}d</td>
+                <td>
+                  <span className={`tag ${c.routing==="suez"?"routing-tag":"neutral"}`} style={{fontSize:10}}>
+                    {c.routing==="suez"?"Suez":"Cape"}
+                  </span>
+                </td>
+                <td className="r" style={{fontVariantNumeric:"tabular-nums"}}>{c.freight>0?`$${c.freight.toLocaleString()}`:"—"}</td>
+                <td>
+                  {c.congested
+                    ? <span className="tag action" style={{fontSize:10}}>⚠ {c.congestHub} congested</span>
+                    : c.routeFlag
+                      ? <span className="tag routing-tag" style={{fontSize:10}}>Routing change</span>
+                      : <span style={{color:"var(--text-dis)",fontSize:12}}>—</span>
+                  }
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Assessment for watch/ok lanes */}
+      {d.status!=="action" && (
+        <div>
+          <div className="sec-hdr">Assessment</div>
+          <div className="sig-card success">
+            <div className="sc-type">No immediate action required</div>
+            {d.routingSigs.length>0
+              ? <p>Routing changes are <strong>announced but not yet effective</strong>. Current allocation remains valid for this cycle. Re-assess when effective dates are confirmed — impact expected to move the gap by 8–12 days.</p>
+              : d.hubs.length>0
+                ? <p>Congestion at <strong>{d.hubs[0].name}</strong> is within watch thresholds. Monitor weekly. Action required if dwell exceeds baseline by more than 4 days.</p>
+                : <p>No disruptions detected on this lane. Current allocation is valid for the planning cycle.</p>
+            }
+          </div>
+        </div>
+      )}
+
+      <div className="fn">
+        Data sources: P44 market transit estimates (live vessel tracking) · CFA tender rates (April 2026 cycle) · Port dwell from p44 Port Congestion Index ·
+        <span className="signal-note"> ⚠ Routing signals include carrier-announced changes not yet reflected in live P80 estimates.</span>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   APP
+═══════════════════════════════════════════════════════════════════════ */
+function App(){
+  const [view, setView] = useState({level:1, tab:"lanes"});
+
+  function goLane(slug){ setView({level:2, slug}); }
+  function goBack(){ setView({level:1, tab:"lanes"}); }
+
+  const actionCount = Object.values(LANES).filter(d=>d.status==="action").length;
+  const laneData = view.level===2 ? LANES[view.slug] : null;
+  const pageTitle = laneData ? laneData.name : "Lead Time Optimization";
+
+  return (
+    <div className="layout">
+      <Sidebar/>
+      <div className="main">
+
+        {/* Topbar — title + inline pill tabs (L1) or breadcrumb (L2) */}
+        <div className="topbar">
+          <div className="topbar-left">
+            {view.level===1 ? (
+              <>
+                <div className="topbar-title">Lead Time Optimization</div>
+              </>
+            ) : (
+              <div className="breadcrumb">
+                <span className="bc-link" onClick={goBack}>Lead Time Optimization</span>
+                <span className="bc-sep">›</span>
+                <span className="bc-link" onClick={goBack} style={{color:"var(--text-2)"}}>All lanes</span>
+                <span className="bc-sep">›</span>
+                <span className="bc-cur">{LANES[view.slug]?.name}</span>
+              </div>
+            )}
+          </div>
+          <div className="topbar-right">
+            <span className="topbar-badge">Pilot · Adidas</span>
+            <div className="freshness">
+              <div className="freshness-dot"/>
+              <span>Updated Apr 28, 2026</span>
+              <span className="freshness-sep">·</span>
+              <span>CFA April 2026</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="content">
+          {view.level===1 && <AllLanes onLane={goLane}/>}
+          {view.level===2 && <LaneDetail slug={view.slug}/>}
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById("root"));
+</script>
+</body>
+</html>
